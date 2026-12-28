@@ -1,0 +1,37 @@
+import type { Metadata, Viewport } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import type { ReactNode } from "react";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { Motion } from "@/components/Motion";
+import { site } from "@/lib/site";
+import "./globals.css";
+
+const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--mono", display: "swap", preload: false });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
+  title: { default: "SEO and GEO Agency in Limassol, Cyprus | Visible", template: "%s | Visible" },
+  description: site.description,
+  applicationName: site.name,
+  openGraph: { type: "website", siteName: site.name, locale: "en_GB" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large", "max-video-preview": -1 } },
+};
+export const viewport: Viewport = { themeColor: "#0A0D10" };
+
+export default function Layout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
+      <body>
+        <a className="skip" href="#main">Skip to content</a>
+        <Header />
+        <main id="main">{children}</main>
+        <Footer />
+        <Motion />
+      </body>
+    </html>
+  );
+}

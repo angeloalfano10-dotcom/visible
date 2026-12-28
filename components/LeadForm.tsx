@@ -1,0 +1,38 @@
+"use client";
+import { PaperPlaneTilt } from "@phosphor-icons/react/dist/ssr/PaperPlaneTilt";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import { field } from "@/lib/bars";
+import { Glyph, Slats } from "./ui";
+
+export function LeadForm({ website, score }: { website?: string; score?: number }) {
+  const [state, set] = useState<"idle" | "busy" | "sent">("idle");
+  const [err, setErr] = useState<{ message: string; field?: string } | null>(null);
+  const ref = useRef<HTMLFormElement>(null);
+  const send = async (e: React.FormEvent) => {
+    e.preventDefault();
+    set("busy"); setErr(null);
+    try {
+      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(new FormData(ref.current!)), score }) });
+      const j = await r.json();
+      if (!r.ok) { set("idle"); setErr(j); if (j.field) (ref.current!.elements.namedItem(j.field) as HTMLElement)?.focus(); return; }
+      field.ping++; set("sent");
+    } catch { set("idle"); setErr({ message: "Your message did not go through. Check your connection and try again." }); }
+  };
+  if (state === "sent") return <div className="sent" role="status"><Glyph kind="rise" live />Your message has been sent. We will reply by email.</div>;
+  const bad = (f: string) => err?.field === f && <span className="e" role="alert">{err.message}</span>;
+  return (
+    <form className="form" ref={ref} onSubmit={send} noValidate>
+      <div className="two">
+        <label className="fld">Name<input name="name" autoComplete="name" required aria-invalid={err?.field === "name"} />{bad("name")}</label>
+        <label className="fld">Work email<input name="email" type="email" autoComplete="email" required aria-invalid={err?.field === "email"} />{bad("email")}</label>
+      </div>
+      {website ? <input type="hidden" name="website" value={website} /> : <label className="fld">Website<input name="website" inputMode="url" autoComplete="url" autoCapitalize="none" /></label>}
+      <label className="fld">What should search bring you?<textarea name="message" placeholder="For example: more direct bookings from Germany" /></label>
+      <input name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden="true" className="vh" />
+      <div><button className="btn mag" disabled={state === "busy"}><Slats />{state === "busy" ? "Sending" : "Talk to us"}<PaperPlaneTilt size={18} weight="bold" aria-hidden="true" /></button></div>
+      {err && !err.field && <p className="fld" role="alert"><span className="e">{err.message}</span></p>}
+      <p className="small">We use your details to reply to you, and for nothing else. <Link href="/privacy">Privacy</Link></p>
+    </form>
+  );
+}
