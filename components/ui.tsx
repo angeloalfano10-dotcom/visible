@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import Link from "next/link";
 import { BARS, GLYPH_N, glyph } from "@/lib/bars";
 
@@ -20,10 +21,6 @@ export function Weight({ children, now }: { children: string; now?: boolean }) {
   );
 }
 export const Slats = () => <span className="sl" aria-hidden="true">{cols}</span>;
-export function Wipe({ to, down }: { to: string; down?: boolean }) {
-  return <div className={`wipe${down ? " down" : ""}`} aria-hidden="true" style={v({ "--to": `var(--${to})` })}>{cols}</div>;
-}
-export const Cover = () => <span className="cov" aria-hidden="true">{cols}</span>;
 export function Glyph({ kind, live }: { kind: string; live?: boolean }) {
   return <div className={`gl${live ? " live" : ""}`} aria-hidden="true">{Array.from({ length: GLYPH_N }, (_, n) => <b key={n} className={n === GLYPH_N - 1 ? "c" : undefined} style={v({ "--h": glyph(kind, n), "--n": n, "--f": BARS[n] })} />)}</div>;
 }
@@ -35,5 +32,5 @@ export function Btn({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href} className="btn"><Slats />{children}</Link>;
 }
 export function Faqs({ items }: { items: { q: string; a: string }[] }) {
-  return <div>{items.map((f) => <details className="q" key={f.q}><summary><h3 style={{ font: "inherit", letterSpacing: "inherit" }}>{f.q}</h3><span className="bars" aria-hidden="true"><b /><b /><b /></span></summary><p>{f.a}</p></details>)}</div>;
+  return <div>{items.map((f) => <details className="q" key={f.q}><summary><h3 style={{ font: "inherit", letterSpacing: "inherit" }}>{f.q}</h3><Plus size={22} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>;
 }

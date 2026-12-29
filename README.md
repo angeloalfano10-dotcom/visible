@@ -19,8 +19,7 @@ Next.js site for Visible, an SEO and GEO agency in Limassol.
 
 - `lib/content.ts`: every service, industry, guide and FAQ. Add an entry and its page, share image, sitemap line, schema and llms.txt entry follow.
 - `lib/audit/`: the audit. `fetch.ts` only connects to public addresses. `checks.ts` holds the measured checks. `ai.ts` holds the prompt.
-- `components/engine.ts`: the opening scene in WebGL, one fragment shader that traces the sky, sun, glass bars and water. `components/Sequence.tsx`: turns scroll into the camera's progress and the captions. `components/Example.tsx` and `lib/example.ts`: the example client, an invented company labelled as such on the page; swap in a real client when there is one. `components/Glass.tsx`: the light behind fluted glass.
+- `components/engine.ts`: the opening scene in WebGL, one fragment shader that traces the sky, sun, glass bars and water. `components/Sequence.tsx`: turns scroll into the camera's progress and the captions. `components/Example.tsx` and `lib/example.ts`: an example project whose numbers are invented and labelled so on the page; swap in a real one when there is one. `components/Disciplines.tsx` (day), `Statement.tsx` and `Dusk.tsx` share the same scene; `data-stage` on a section picks the view. `components/Glass.tsx`: the light behind fluted glass.
 
 ## Photo credits (Unsplash licence, free for commercial use)
 
-- White limestone and sea, Limassol: Anna Krylova, https://unsplash.com/photos/FMpwCyXHV6s

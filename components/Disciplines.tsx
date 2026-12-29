@@ -1,38 +1,44 @@
 "use client";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { Check } from "@phosphor-icons/react/dist/ssr/Check";
-import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import Link from "next/link";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { BARS } from "@/lib/bars";
+import { useEffect, useRef, useState } from "react";
+import { field } from "@/lib/bars";
 import { services } from "@/lib/content";
-import { Glyph, Weight } from "./ui";
+import { track } from "./progress";
+import { Weight } from "./ui";
 
+/** What each service does for the client, in their words. Same order as `services`. */
+const PLAIN = ["Fix your website", "Write pages that rank", "Show up on Google Maps", "Get named by AI", "Get others to mention you", "Turn visitors into customers", "See what it earns you"];
+
+/** Seven services, seven bars. Opening one brings its bar up out of the water. */
 export function Disciplines() {
-  const row = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
   const [on, setOn] = useState(0);
+  useEffect(() => { field.pick = on; }, [on]);
   useEffect(() => {
-    // Panels keep one fixed width, so text does not rewrap while a bar opens.
-    const size = () => { const w = row.current!.clientWidth - 48; let open = w; for (let k = 0; k < 8; k++) open = w - BARS.slice(1).reduce((a, b) => a + Math.max(84 + b * 6, (open / 62) * b), 0); row.current!.style.setProperty("--pw", `${Math.floor(open)}px`); };
-    size(); const ro = new ResizeObserver(size); ro.observe(row.current!);
-    return () => { ro.disconnect(); };
+    const bar = (e: Event) => setOn((e as CustomEvent<number>).detail);
+    addEventListener("bar", bar);
+    const el = root.current!;
+    // The bars wait until the list has moved up, so they never stand behind the text.
+    const stop = matchMedia("(prefers-reduced-motion: reduce)").matches ? (field.rise = 0.5, () => {}) : track(el, (p) => { field.rise = p; }, () => {
+      // First half: the section arrives. Second half: the list leaves and the bars take the screen.
+      const top = el.getBoundingClientRect().top / innerHeight;
+      return top > 0 ? 0.5 - (top / (innerWidth > 900 ? 0.55 : 0.28)) * 0.5 : 0.5 - top / 1.2;
+    });
+    return () => { removeEventListener("bar", bar); stop(); };
   }, []);
   return (
-    <section className="sec alab disc" id="services" data-tone="light">
-      <div className="pin">
-        <div className="hd"><h2 className="h2"><Weight>What we do.</Weight></h2><Link className="tlink" href="/services">All services <ArrowRight size={16} weight="bold" aria-hidden="true" /></Link></div>
-        <div className="dbars" ref={row}>
+    <section className="day" id="services" ref={root} data-window data-stage="day" data-tone="light">
+      <div className="in">
+        <h2 className="h2"><Weight>What we do.</Weight></h2>
+        <ul>
           {services.map((s, i) => (
-            <div className="db" key={s.slug} data-on={on === i} style={{ "--f": BARS[i], "--n": i } as CSSProperties}>
-              <button className="tab" aria-expanded={on === i} aria-controls={`d-${s.slug}`} onClick={() => setOn(i)} onFocus={(e) => e.currentTarget.matches(":focus-visible") && setOn(i)}><span>{s.bar}</span><Plus size={20} aria-hidden="true" /></button>
-              <div className="pan" id={`d-${s.slug}`}>
-                <div><h3>{s.name}</h3><p>{s.line}</p></div>
-                <ul>{s.get.map((g) => <li key={g}><Check size={16} weight="bold" aria-hidden="true" />{g}</li>)}</ul>
-                <div className="ft"><Link className="tlink" href={`/services/${s.slug}`}>{s.name} in detail <ArrowRight size={16} weight="bold" aria-hidden="true" /></Link><Glyph kind={on === i ? s.glyph : "noise"} live={on === i} /></div>
-              </div>
-            </div>
+            <li key={s.slug} data-on={on === i}>
+              <h3><button aria-expanded={on === i} aria-controls={`d-${s.slug}`} onClick={() => setOn(i)}>{PLAIN[i]}</button></h3>
+              <div className="more" id={`d-${s.slug}`}><div><p>{s.line}</p><Link className="tlink" href={`/services/${s.slug}`}>{s.name} <ArrowRight size={16} weight="bold" aria-hidden="true" /></Link></div></div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
