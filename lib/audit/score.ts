@@ -9,7 +9,7 @@ export function rate(checks: Check[], fixed: ReadonlySet<string> = new Set()) {
   const value = (c: Check) => (fixed.has(c.id) ? 1 : VALUE[c.status]);
   const exact = CATEGORIES.map(({ id }) => {
     const mine = checks.filter((c) => c.category === id), total = mine.reduce((n, c) => n + c.weight, 0);
-    return { id, score: total ? (mine.reduce((n, c) => n + c.weight * value(c), 0) / total) * 100 : 0 };
+    return { id, score: total ? (mine.reduce((n, c) => n + c.weight * value(c), 0) / total) * 100 : 100 };
   });
   let score = Math.round(exact.reduce((n, c) => n + Math.round(c.score) * SHARE[c.id], 0) / 100);
   // A page that is shut out of search cannot score well however tidy the rest is.

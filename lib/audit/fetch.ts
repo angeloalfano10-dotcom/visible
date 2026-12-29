@@ -78,6 +78,12 @@ export type Fetched = {
 
 export const USER_AGENT = "Mozilla/5.0 (compatible; VisibleAudit/1.0)";
 
+/** Older Greek and Russian sites are not in UTF-8, and would otherwise read as noise. */
+export function decode(body: Buffer, type = "") {
+  const name = /charset=["']?([\w-]+)/i.exec(type)?.[1] ?? /<meta[^>]+charset=["']?([\w-]+)/i.exec(body.subarray(0, 3000).toString("latin1"))?.[1] ?? "utf-8";
+  try { return new TextDecoder(name).decode(body); } catch { return body.toString("utf8"); }
+}
+
 function once(url: URL, timeout: number, maxBytes: number, agent: string): Promise<Omit<Fetched, "hops">> {
   return new Promise((resolve, reject) => {
     const started = performance.now();
@@ -104,7 +110,7 @@ function once(url: URL, timeout: number, maxBytes: number, agent: string): Promi
       let bytes = 0;
       const done = () => finish(() => resolve({
         url: url.href, status: res.statusCode ?? 0, headers: res.headers,
-        body: Buffer.concat(chunks).toString("utf8"), bytes, ttfb,
+        body: decode(Buffer.concat(chunks), res.headers["content-type"]), bytes, ttfb,
       }));
       stream.on("data", (c: Buffer) => {
         if (settled) return;
