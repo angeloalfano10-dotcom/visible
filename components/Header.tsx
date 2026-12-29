@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Logo, Slats, cols } from "./ui";
 
-const LINKS = [["/services", "Services"], ["/industries", "Industries"], ["/guides", "Guides"], ["/#contact", "Contact"]];
+const LINKS = [["/services", "Services"], ["/#example", "Example client"], ["/industries", "Industries"], ["/guides", "Guides"], ["/#contact", "Contact"]];
 
 export function Header() {
   const path = usePathname();

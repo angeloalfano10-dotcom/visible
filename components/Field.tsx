@@ -13,7 +13,7 @@ export function Field() {
         engine = start(host.current, host.current.querySelector("canvas")!, matchMedia("(prefers-reduced-motion: reduce)").matches);
       } catch { return; /* No WebGL: the page stands on its own without it. */ }
       const seen = new Set<Element>();
-      io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? (seen.add(e.target), e.target.id !== "top" && (field.stage = "contact")) : seen.delete(e.target))); engine?.play(seen.size > 0); });
+      io = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? (seen.add(e.target), (field.stage = (e.target as HTMLElement).dataset.stage as typeof field.stage)) : seen.delete(e.target))); engine?.play(seen.size > 0); });
       document.querySelectorAll("[data-window]").forEach((el) => io!.observe(el));
     };
     // The headline paints first. The scene loads once the browser is free.

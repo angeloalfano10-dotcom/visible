@@ -329,3 +329,36 @@ details[open]::details-content{block-size:auto}
 .hero+.sec{margin-top:-68svh}
 @media(prefers-reduced-motion:reduce){.hero+.sec{margin-top:0}}
 #audit,#contact{scroll-margin-top:-84px}
+
+/* The example client: a pinned screen, the ranking on the left, the rising bars behind */
+.ex{position:relative;height:640svh;color:var(--ink);isolation:isolate}
+.ex .pin{position:sticky;top:0;height:100svh;overflow:hidden;padding:clamp(84px,12svh,120px) var(--pad) clamp(28px,5svh,56px);display:grid;grid-template-columns:minmax(0,560px) 1fr;grid-template-rows:auto 1fr auto;gap:20px}
+.ex .pin::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0d10b3,#0a0d1059 34%,#0a0d1000 58%);mask-image:linear-gradient(#0000,#000 26%)}
+.ex .pin>*{grid-column:1}
+.ex .h2{font-size:clamp(1.75rem,3.2vw,3.1rem);max-width:none}
+.ex .who p{margin-top:14px;max-width:46ch;color:#d5d8d9;line-height:1.5}.ex .who strong{font-weight:600;color:var(--ink)}
+.nums{align-self:center;display:grid;gap:clamp(18px,3.4svh,36px)}.nums p{font-weight:500;font-size:clamp(1rem,1.25vw,1.2rem);margin-top:4px}
+.big,.gem{display:flex;align-items:flex-end;font-weight:600;letter-spacing:-.06em;line-height:1;font-variant-numeric:tabular-nums}
+.big{font-size:clamp(6.4rem,min(17vw,30svh),17rem);margin-left:-.04em}.big i,.gem i{font-style:normal}.big i{color:var(--copper-lit)}
+.gem{font-size:clamp(2.8rem,5vw,5rem)}.gem i{font-size:.5em;letter-spacing:-.03em;margin:0 0 .16em .22em}
+.roll{display:block;height:1em;overflow:hidden}.roll span{display:block;transform:translateY(calc(var(--d)*-1em));transition:transform 1s var(--out)}.roll b{display:block;height:1em;line-height:1;font-weight:inherit}
+.big .roll:nth-child(2){transition:margin .8s var(--out),opacity .3s}.big[data-one=true] .roll:nth-child(2){margin-right:-.54em;opacity:0}
+.stps{display:grid;min-height:148px;align-items:end}
+.stp{grid-area:1/1;transition:opacity .35s,transform .8s var(--out),visibility 0s .35s;opacity:0;visibility:hidden;transform:translateY(26px)}
+.stp[data-on=past]{transform:translateY(-26px)}.stp[data-on=now]{opacity:1;visibility:visible;transform:none;transition-delay:.12s,.12s,0s}
+.stp span{font-weight:600;color:var(--copper-lit)}.stp h3{font-size:clamp(1.5rem,2.3vw,2.2rem);letter-spacing:-.04em;line-height:1.1;margin-top:4px}
+.stp p{margin-top:10px;font-size:clamp(1.04rem,1.2vw,1.2rem);line-height:1.45;max-width:40ch}
+.stp h3 a{background:linear-gradient(currentColor,currentColor) 0 100%/100% 1px no-repeat;padding-bottom:2px}
+@media(max-width:900px){
+  .ex{height:560svh}.ex .pin{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:clamp(12px,2.4svh,24px);padding-top:76px;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+  .ex .pin::before{background:linear-gradient(#0a0d10b3,#0a0d1033 46%,#0a0d1000 60%,#0a0d10d9 88%)}
+  .ex .who p{font-size:15px;margin-top:10px}.nums{align-self:start;grid-template-columns:auto 1fr;align-items:end;column-gap:24px}.nums p{font-size:14.5px;line-height:1.35;max-width:17ch}.big{font-size:clamp(5rem,27vw,8rem)}.gem{font-size:2.9rem}
+  .stps{align-self:end}
+}
+@media(prefers-reduced-motion:reduce){.ex{height:auto}.ex .pin{position:static;height:auto;min-height:100svh}.stps{gap:22px;margin-top:20px}.ex .stp{grid-area:auto;opacity:1;visibility:visible;transform:none}}
+/* Short screens: small laptops, phones on their side */
+@media(max-height:800px) and (min-width:901px){.ex .pin{padding-top:72px;padding-bottom:24px;gap:12px}.nums{grid-template-columns:auto auto;justify-content:start;align-items:end;column-gap:40px}.big{font-size:min(13vw,25svh)}.gem{font-size:3.2rem}.stps{min-height:0}}
+@media(max-height:500px) and (max-width:900px){
+  .open{padding-top:64px;padding-bottom:10px}.hero h1{font-size:2.3rem}.hero h1 .k{margin-bottom:6px}.hero .lead{margin-top:8px;font-size:.98rem;max-width:none}.hero .ask{margin-top:0}
+  .ex .pin{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;padding-top:24px;padding-bottom:18px;gap:14px 28px}.ex .pin>.nums{grid-column:2;grid-row:1/3;align-self:start}.big{font-size:5rem}
+}

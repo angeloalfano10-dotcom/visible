@@ -8,6 +8,7 @@ import { Disciplines } from "@/components/Disciplines";
 import { Field } from "@/components/Field";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
+import { Example } from "@/components/Example";
 import { Sequence } from "@/components/Sequence";
 import { SectorList } from "@/components/SectorList";
 import { Cover, Faqs, Weight, Wipe } from "@/components/ui";
@@ -31,7 +32,8 @@ export default function Home() {
         <AuditBar />
       </Sequence>
       <Disciplines />
-      <div className="seam"><Wipe to="alabaster" down /></div>
+      <div data-window data-stage="case"><Wipe to="alabaster" down /></div>
+      <Example />
       <Audit />
 
       <section className="alab place" data-tone="light">
@@ -48,8 +50,8 @@ export default function Home() {
         <div className="wrap grid"><div className="stick"><h2 className="h2"><Weight>Common questions.</Weight></h2><p className="lead">Short answers, before you hire anyone.</p></div><Faqs items={homeFaqs} /></div>
       </section>
 
-      <div data-window><Wipe to="alabaster" down /></div>
-      <section className="sec clear dark con" id="contact" data-window data-tone="dark">
+      <div data-window data-stage="contact"><Wipe to="alabaster" down /></div>
+      <section className="sec clear dark con" id="contact" data-window data-stage="contact" data-tone="dark">
         <div className="wrap" style={{ width: "100%" }}><h2 className="h2"><Weight>Talk to us.</Weight></h2><p className="lead">Tell us about your business. We will reply with what we would do first.</p><LeadForm /></div>
       </section>
     </>

@@ -1,4 +1,5 @@
 import { BARS, field } from "@/lib/bars";
+import { example } from "@/lib/example";
 
 /**
  * The opening scene: the logo's seven bars as glass monoliths in a calm sea before sunrise.
@@ -8,7 +9,7 @@ import { BARS, field } from "@/lib/bars";
 const vert = `attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
 const frag = `
 precision highp float;
-uniform vec2 uR,uPan; uniform float uT,uF,uDay,uWhite; uniform vec3 uC,uS; uniform mat3 uM;
+uniform vec2 uR,uPan; uniform float uT,uF,uDay,uWhite,uNight; uniform vec3 uC,uS; uniform mat3 uM;
 uniform vec4 uB[7]; uniform vec4 uP[5];
 const float DEPTH=.42;
 float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -25,7 +26,9 @@ vec3 sky(vec3 d){
   c+=vec3(.95,.36,.13)*pow(s,14.)*mix(.24,.5,uDay)+vec3(1.,.55,.28)*pow(s,110.)*mix(.4,.9,uDay);
   vec3 disc=mix(vec3(1.02,.50,.24),vec3(1.12,.86,.66),clamp(.25+uDay+(d.y-uS.y)*7.,0.,1.));
   c=mix(c,disc,smoothstep(.99662,.99708,s));
-  return mix(c,c*.42+vec3(.10,.035,.02)*az,cl*mix(.8,.45,smoothstep(.9966,.9972,s)));
+  c=mix(c,c*.42+vec3(.10,.035,.02)*az,cl*mix(.8,.45,smoothstep(.9966,.9972,s)));
+  vec3 night=mix(vec3(.050,.105,.135),vec3(.011,.022,.032),smoothstep(0.,.42,h))*mix(.75,1.25,az)*(1.-cl*.35);
+  return mix(c,night,uNight*(1.-.75*smoothstep(.99662,.99708,s)));
 }
 float bars(vec3 o,vec3 d,out vec3 n,out vec4 b){
   float best=1e4; vec3 inv=1./(d+vec3(1e-6));
@@ -87,7 +90,7 @@ void main(){
 }`;
 
 const X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52];
-type Shot = { at: number; x: number; y: number; z: number; yaw: number; pitch: number; f: number; px: number; py: number; sun: number; day: number; white: number };
+type Shot = { at: number; x: number; y: number; z: number; yaw: number; pitch: number; f: number; px: number; py: number; sun: number; day: number; white: number; night: number };
 const smooth = (t: number) => t * t * (3 - 2 * t), lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (t: number) => Math.max(0, Math.min(1, t));
 const GAP = (38.25 - 30.25) / 6;
 
@@ -99,14 +102,14 @@ export function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boole
   gl.linkProgram(pr);
 
   const phone = matchMedia("(pointer: coarse)").matches;
-  let W = 0, H = 0, tall = false, scale = phone ? Math.min(devicePixelRatio, 1.15) : Math.min(1.5, Math.max(1.35, devicePixelRatio)), shots: Shot[] = [], end: Shot;
+  let W = 0, H = 0, tall = false, scale = phone ? Math.min(devicePixelRatio, 1.15) : Math.min(1.5, Math.max(1.35, devicePixelRatio)), shots: Shot[] = [], end: Shot, low: Shot, high: Shot;
   const size = () => { canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); gl.viewport(0, 0, canvas.width, canvas.height); };
   const layout = () => {
     // The canvas is as tall as the largest viewport, so a phone's address bar never resizes it.
     const w = host.clientWidth, h = host.clientHeight;
     if (w === W && h === H) return;
     W = w; H = h; const a = W / H; tall = a < 0.9;
-    const s = (at: number, o: Partial<Shot>): Shot => ({ at, x: 0, y: 1, z: 9, yaw: 0, pitch: 0, f: 1.7, px: 0, py: 0, sun: 0.075, day: 0, white: 0, ...o });
+    const s = (at: number, o: Partial<Shot>): Shot => ({ at, x: 0, y: 1, z: 9, yaw: 0, pitch: 0, f: 1.7, px: 0, py: 0, sun: 0.075, day: 0, white: 0, night: 0, ...o });
     // Distance that lets the whole logo fit the width of this screen.
     const z = (5.1 * 1.7) / ((tall ? 0.84 : 0.66) * a), px = tall ? 0 : a * 0.16, py = tall ? -0.2 : 0.02;
     shots = [
@@ -117,11 +120,14 @@ export function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boole
       s(1, { x: GAP + 0.5, z: -9, y: 1.5, py: 0, sun: 0.26, day: 1, white: 1 }),
     ];
     end = s(1, tall ? { z: z * 1.05, y: 1.1, py: 0.12, sun: 0.045, day: 0 } : { x: -3.9, z: 12.6, y: 0.8, py: -0.1, sun: 0.05, day: 0.04 });
+    // The example client: low and close to the last, tallest bar, first at night, then after sunrise.
+    low = s(0, tall ? { x: 0.4, z: z * 0.92, y: 0.8, py: -0.34, sun: -0.12, night: 1 } : { x: 6.2, z: 7.2, y: 0.7, yaw: 0.5, px: a * 0.27, py: -0.46, sun: -0.12, night: 1 });
+    high = s(1, tall ? { ...low, y: 1, sun: 0.1, night: 0, day: 0.25 } : { ...low, x: 5.7, z: 7.7, y: 1.05, yaw: 0.46, sun: 0.1, night: 0, day: 0.25 });
     size();
   };
   layout();
 
-  const names = ["uR", "uPan", "uT", "uF", "uDay", "uWhite", "uC", "uS", "uM", "uB", "uP"] as const;
+  const names = ["uR", "uPan", "uT", "uF", "uDay", "uWhite", "uNight", "uC", "uS", "uM", "uB", "uP"] as const;
   const U = {} as Record<(typeof names)[number], WebGLUniformLocation | null>;
   let ready = false;
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -173,7 +179,9 @@ export function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boole
     clock += dt; age += dt * (field.p > 0.06 ? 3 : 1); // someone already scrolling should find the bars standing
     if (field.ping !== ping) { ping = field.ping; for (let i = 0; i < 7; i++) { vel[i] += 0.5 + i * 0.12; glow[i] = 1; } }
     const p = field.p;
+    const story = field.stage === "case", q = field.q;
     if (field.stage === "contact") cam = { ...end };
+    else if (story) for (const k of Object.keys(low) as (keyof Shot)[]) cam[k] = lerp(low[k], high[k], k === "night" ? smooth(clamp((q - 0.1) / 0.6)) : smooth(q));
     else {
       const j = Math.max(0, Math.min(shots.length - 2, shots.findIndex((s) => s.at > p) - 1 < 0 ? (p >= 1 ? shots.length - 2 : 0) : shots.findIndex((s) => s.at > p) - 1));
       const a = shots[j], b = shots[j + 1], pa = shots[j - 1] ?? a, nb = shots[j + 2] ?? b, t = clamp((p - a.at) / (b.at - a.at));
@@ -182,25 +190,25 @@ export function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boole
         const h = b.at - a.at, m0 = j ? ((b[k] - pa[k]) / (b.at - pa.at)) * h : 0, m1 = nb === b ? 0 : ((nb[k] - a[k]) / (nb.at - a.at)) * h, t2 = t * t, t3 = t2 * t;
         return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * b[k] + (t3 - t2) * m1;
       };
-      for (const k of ["x", "y", "z", "px", "py", "sun", "day", "white"] as const) cam[k] = curve(k);
-      cam.white = smooth(clamp((p - 0.69) / 0.115)); cam.day = clamp(cam.day);
+      for (const k of ["x", "y", "z", "px", "py", "sun", "day"] as const) cam[k] = curve(k);
+      cam.yaw = cam.night = 0; cam.white = smooth(clamp((p - 0.69) / 0.115)); cam.day = clamp(cam.day);
     }
-    const e = 1 - Math.exp(-dt * 3), loose = still ? 0 : 1 - smooth(clamp((p - 0.3) / 0.25));
+    const e = 1 - Math.exp(-dt * 3), loose = still ? 0 : field.stage === "contact" ? 1 : story ? 0.6 : 1 - smooth(clamp((p - 0.3) / 0.25));
     ax += (mx - ax) * e; ay += (my - ay) * e;
     const ox = (ax * 0.55 + (phone ? Math.sin(clock * 0.22) * 0.3 : 0)) * loose, oy = -ay * 0.16 * loose + Math.sin(clock * 0.6) * 0.012;
-    const yaw = -ox / Math.max(4, cam.z) * 0.85, cs = Math.cos(yaw), sn = Math.sin(yaw);
+    const yaw = cam.yaw - (ox / Math.max(4, cam.z)) * 0.85, cs = Math.cos(yaw), sn = Math.sin(yaw);
     for (let i = 0; i < 7; i++) {
       const go = still ? 1 : smooth(clamp((age - 0.15 - i * 0.13) / 1.9));
       if (!still && rise[i] < 0.02 && go >= 0.02) rings[i % 5] = [(X[i] + BARS[i] * 0.6 - 30.25) / 6, 0.5, 0, 0.7];
       rise[i] = go;
-      const want = i === hover && loose > 0.5 ? 0.34 : 0;
+      const want = i === hover && !story && loose > 0.5 ? 0.34 : 0;
       vel[i] += ((want - lift[i]) * 60 - vel[i] * 9) * dt; lift[i] += vel[i] * dt; glow[i] += ((i === hover ? 0.55 : 0) - glow[i]) * (1 - Math.exp(-dt * 5));
-      B.set([(X[i] + BARS[i] * 0.6 - 30.25) / 6, BARS[i] * 0.1, lerp(-0.4, tall ? 4.7 : 4.3, rise[i]) + lift[i], glow[i]], i * 4);
+      B.set([(X[i] + BARS[i] * 0.6 - 30.25) / 6, BARS[i] * 0.1, story ? lerp(-0.4, example.steps[i].h, smooth(clamp(q * 7.4 - i + (i ? 0 : 1)))) : lerp(-0.4, tall ? 4.7 : 4.3, rise[i]) + lift[i], story ? Math.max(0, 1 - Math.abs(q * 7.4 - i - 0.7)) * 0.6 : glow[i]], i * 4);
     }
     rings.forEach((r, i) => { r[2] += dt; if (r[2] > 5) r[3] = 0; P.set(r, i * 4); });
-    const sx = field.stage === "contact" ? (tall ? 0.03 : 0.415) : lerp(tall ? 0.1 : 0.122, 0, smooth(clamp(p / 0.6))), l = Math.hypot(sx, cam.sun, 1);
+    const sx = story ? (tall ? -0.05 : -0.5) : field.stage === "contact" ? (tall ? 0.03 : 0.415) : lerp(tall ? 0.1 : 0.122, 0, smooth(clamp(p / 0.6))), l = Math.hypot(sx, cam.sun, 1);
     gl.uniform2f(U.uR, canvas.width, canvas.height); gl.uniform2f(U.uPan, cam.px, cam.py); gl.uniform1f(U.uT, clock); gl.uniform1f(U.uF, cam.f);
-    gl.uniform1f(U.uDay, cam.day); gl.uniform1f(U.uWhite, field.stage === "contact" ? 0 : cam.white);
+    gl.uniform1f(U.uDay, cam.day); gl.uniform1f(U.uWhite, field.stage === "hero" ? cam.white : 0); gl.uniform1f(U.uNight, cam.night);
     gl.uniform3f(U.uC, cam.x + ox, cam.y + oy, cam.z); gl.uniform3f(U.uS, sx / l, cam.sun / l, -1 / l);
     gl.uniformMatrix3fv(U.uM, false, [cs, 0, -sn, 0, 1, 0, -sn, 0, -cs]);
     gl.uniform4fv(U.uB, B); gl.uniform4fv(U.uP, P);

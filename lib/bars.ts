@@ -1,7 +1,7 @@
 /** The brand's bar progression, straight from the identity kit. */
 export const BARS = [1, 1.7, 2.5, 3.4, 4.5, 5.8, 7.1];
 /** Kept off React on purpose: the WebGL loop reads this every frame. */
-export const field = { ping: 0, p: 0, stage: "hero" as "hero" | "contact" };
+export const field = { ping: 0, p: 0, q: 0, stage: "hero" as "hero" | "case" | "contact" };
 export type GlyphKind = "scan" | "rise" | "pulse" | "wave" | "steps" | "funnel" | "chart" | "noise";
 export const GLYPH_N = 7;
 export function glyph(kind: string, i: number): number {
