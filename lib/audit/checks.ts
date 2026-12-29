@@ -317,8 +317,10 @@ export async function runAudit(start: URL, emit: (e: AuditEvent) => void): Promi
   // Two addresses with one canonical are one page, and pages kept out of Google cannot compete in it.
   const where = (p: Page) => new URL(p.url).pathname;
   const identity = (p: Page) => { try { return new URL(p.canonical || p.url, p.url).href.replace(/\/(?:index\.\w+)?$/, ""); } catch { return p.url; } };
-  const rivals = pages.filter((p, i, a) => !p.noindex && !/privacy|terms|cookie|login|register|cart|checkout|password|policy/i.test(where(p)) && a.findIndex((x) => identity(x) === identity(p)) === i);
-  const same_ = (get: (p: Page) => string) => { const seen = new Map<string, Page[]>(); for (const p of rivals) if (get(p)) seen.set(get(p), [...(seen.get(get(p)) ?? []), p]); return [...seen.values()].filter((g) => g.length > 1); };
+  const rivals = pages.filter((p, i, a) => !p.noindex && !/privacy|terms|cookie|login|register|cart|checkout|password|policy|reservation|booking|\/review\/|thank|search|wishlist/i.test(where(p)) && a.findIndex((x) => identity(x) === identity(p)) === i);
+  // A translated page may keep its title for a while. Only pages in the same language compete.
+  const tongue = (p: Page) => /^\/([a-z]{2})(?:-[a-z]{2})?(?=\/|$)/i.exec(where(p))?.[1].toLowerCase() ?? "";
+  const same_ = (get: (p: Page) => string) => { const seen = new Map<string, Page[]>(); for (const p of rivals) if (get(p)) { const key = `${tongue(p)} ${get(p)}`; seen.set(key, [...(seen.get(key) ?? []), p]); } return [...seen.values()].filter((g) => g.length > 1); };
   const sameT = same_((p) => p.title), sameD = same_((p) => p.description), dupes = [...sameT, ...sameD], both = [sameT.length && "title", sameD.length && "description"].filter(Boolean).join(" and ");
   add({ id: "dupes", category: "indexing", weight: rivals.length > 1 ? 2 : 0, status: rate(!dupes.length, !sameT.length),
     title: dupes.length ? `Several pages share the same ${both}` : rivals.length > 1 ? "Each page has its own title and description" : "Only one page was read, so repeats were not checked (not scored)",
