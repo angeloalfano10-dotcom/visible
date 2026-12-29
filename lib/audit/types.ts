@@ -65,6 +65,8 @@ export type AiReport = {
 };
 
 export type Report = {
+  /** Set on the made-up report for example.com. */
+  example?: true;
   tech: Tech;
   facts: Facts;
   checks: Check[];

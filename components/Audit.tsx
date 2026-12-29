@@ -129,7 +129,7 @@ export function Audit() {
       <div className="scan copper" data-tone="copper" data-phase={phase}>
         {phase !== "idle" && <div className="ab" role="group" aria-label="The seven parts of the audit">{bars}</div>}
         <div className="hd">
-          {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2></>
+          {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2>{report.example && <p className="lead">This is an example. The company and its numbers are made up.</p>}</>
             : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
             : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you what to fix. Free, no email needed.</p></>}
         </div>
@@ -174,7 +174,7 @@ export function Audit() {
             <p className="lead">{picks.size ? `Your score today, and after the ${many} you picked. Send us the audit. We reply with a plan and a price.` : "Send us the audit. We reply with what we would do first, and what it costs."}</p>
             {chosen.length > 0 && <ul className="want" aria-label="Problems you picked">{chosen.slice(0, 6).map((c) => <li key={c.id}><Minus size={18} weight="bold" aria-hidden="true" />{c.title}</li>)}{chosen.length > 6 && <li>and {chosen.length - 6} more</li>}</ul>}
           </div>
-          <LeadForm website={report.facts.finalUrl} score={report.score} fixes={chosen.map((c) => c.title)} label="Get my plan and price" />
+          <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label="Get my plan and price" />
         </div></div>
         <div className="nudge copper" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />Have us fix it</a></div>
       </div>}

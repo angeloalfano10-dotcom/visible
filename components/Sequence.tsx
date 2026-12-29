@@ -28,11 +28,13 @@ const ANSWER: [string, string[]][] = [
   ["li", ["Clear prices ", "for every season"]], ["li", ["The distance to the beach ", "for each villa"]], ["li", ["Strong reviews ", "from recent guests"]],
   ["p", ["Would you like help ", "choosing the right area?"]],
 ];
-const LINES = ["See how customers find you.", "Your customers search on Google.", "We move you to the top.", "Now they ask ChatGPT too.", "We make sure it names you."];
+const LINES = ["Your customers search on Google.", "We move you to the top.", "Now they ask ChatGPT too.", "We make sure it names you."];
+/** The share of the scroll that belongs to our own opening screen. The story counts from 0 where it ends, so it is below 0 before that. */
+const IN = 0.15, OPEN = [-0.15, -0.02];
 /** The scroll, as shares: the search is sent and its box rises to the results, the box glides into the chat, the question is sent, the box becomes our form. */
 const GO = [0.07, 0.17], GLIDE = [0.42, 0.55], SEND = 0.62, END = [0.88, 0.96];
 /** Where each press of the guide button stops. */
-const STOPS = [0.255, 0.4, 0.585, 0.82, 1];
+const STOPS = [0, 0.255, 0.4, 0.585, 0.82, 1];
 
 /** The typed part stays plain and the rest is bold, which is how Google shows a suggestion. */
 function Hint({ text, typed }: { text: string; typed: string }) {
@@ -42,31 +44,38 @@ function Hint({ text, typed }: { text: string; typed: string }) {
 }
 
 /**
- * The opening story, told by one search box. The search page and the chat are rebuilt at their real sizes,
+ * Our own screen first, then the story of how customers search, told by one box: it is our form, the search box, the chat box and our form again. The search page and the chat are rebuilt at their real sizes,
  * so inside each of them things move the way they do there: at once, not with the scroll.
  */
-export function Sequence({ children, form }: { children: ReactNode; form: ReactNode }) {
+export function Sequence({ title, lead, children, form }: { title: ReactNode; lead: string; children: ReactNode; form: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   const [n, setN] = useState(QUERY.length), typed = QUERY.slice(0, n);
   useEffect(() => {
     const el = root.current!, $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!, all = (q: string) => [...el.querySelectorAll<HTMLElement>(q)];
     const head = document.querySelector<HTMLElement>(".head");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.dataset.at = "3"; el.dataset.tone = "dark"; if (head) head.dataset.tone = "dark"; return; }
-    const pin = $(".pin"), app = $(".app"), box = $(".box"), scenes = all(".scene"), slots = all(".slot"), rows = all(".hit"), list = $(".page"), found = scenes[1], chat = scenes[2], subs = all(".sub p"), rank = $(".rank"), final = $(".b2"), guide = $(".sub"), next = $(".next>span");
+    const pin = $(".pin"), app = $(".app"), box = $(".box"), first = $(".open"), scenes = all(".scene:not(.open)"), slots = [...all(".app .slot,.close .slot"), $(".open .slot")], rows = all(".hit"), list = $(".page"), found = scenes[1], chat = scenes[2], subs = all(".sub p"), rank = $(".rank"), final = $(".b2"), guide = $(".sub"), next = $(".next>span");
     type Spot = { x: number; y: number; w: number; h: number };
-    let home: Spot[] = [], raf = 0, last = 0, p = -1, at = -1, sub = -1, no = 0, row = 0, over = 0, sent = false;
+    let home: Spot[] = [], raf = 0, last = 0, p = 0, at = -2, sub = -2, c = 0, timer = 0, begun = false, no = 0, row = 0, over = 0, sent = false;
+    const where = () => (clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)) - IN) / (1 - IN);
+    // The customer types by themself, once the search page is there. The suggestions follow every letter.
+    const key = () => { setN(++c); if (c < QUERY.length) timer = window.setTimeout(key, 55 + Math.random() * 65); };
     const paint = (force = false) => {
-      const now = p < (GO[0] + GO[1]) / 2 ? 0 : p < (GLIDE[0] + GLIDE[1]) / 2 ? 1 : p < (END[0] + END[1]) / 2 ? 2 : 3;
+      const now = p < (OPEN[0] + OPEN[1]) / 2 ? -1 : p < (GO[0] + GO[1]) / 2 ? 0 : p < (GLIDE[0] + GLIDE[1]) / 2 ? 1 : p < (END[0] + END[1]) / 2 ? 2 : 3;
       if (now !== at || force) {
-        at = now; el.dataset.at = String(at); scenes.forEach((s, i) => { s.dataset.on = String(i === at); s.inert = i !== at; });
-        final.inert = at !== 3; el.dataset.tone = at === 3 ? "dark" : "light";
-        if (head && el.getBoundingClientRect().bottom > 40) { head.dataset.away = String(at < 3); head.dataset.tone = el.dataset.tone; }
+        at = now; const ours = at < 0 || at === 3; el.dataset.at = String(ours ? 3 : at); scenes.forEach((s, i) => { s.dataset.on = String(i === Math.max(at, 0)); s.inert = i !== at; });
+        first.dataset.on = String(at < 0); first.inert = at >= 0; if (at >= 0) el.dataset.seen = "";
+        final.inert = !ours; el.dataset.tone = ours ? "dark" : "light";
+        if (head && el.getBoundingClientRect().bottom > 40) { head.dataset.away = String(!ours); head.dataset.tone = el.dataset.tone; }
       }
-      const go = span(p, GO[0], GO[1]); pin.style.setProperty("--go", go.toFixed(4)); el.toggleAttribute("data-open", go < 0.3); el.toggleAttribute("data-found", go === 1);
+      el.toggleAttribute("data-lift", p > OPEN[0]); el.toggleAttribute("data-landed", p > -0.03);
+      if (!begun && p > -0.04) { begun = true; timer = window.setTimeout(key, 400); }
+      const go = span(p, GO[0], GO[1]); if (go > 0.1 && c < QUERY.length) { clearTimeout(timer); setN((c = QUERY.length)); }
+      pin.style.setProperty("--go", go.toFixed(4)); el.toggleAttribute("data-open", at >= 0 && go < 0.3); el.toggleAttribute("data-found", go === 1);
       if (go < 1) { pin.style.setProperty("--bx", `${((home[1].x - home[0].x) * go).toFixed(1)}px`); pin.style.setProperty("--dw", `${((home[1].w - home[0].w) * go).toFixed(1)}px`); pin.style.setProperty("--by", `${((home[1].y - home[0].y) * go).toFixed(1)}px`); }
       if (sent !== p >= SEND) { sent = !sent; el.toggleAttribute("data-sent", sent); }
       // One box glides through every hand-over. Only ChatGPT's own send drops it at once, as it does there.
-      const [a, b, t] = p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, END[0], END[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
+      const [a, b, t] = p < 0 ? [5, 0, span(p, OPEN[0], OPEN[1])] : p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, END[0], END[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
       box.style.transform = `translate3d(${m(A.x, B.x).toFixed(1)}px,${m(A.y, B.y).toFixed(1)}px,0)`; box.style.width = `${m(A.w, B.w).toFixed(1)}px`; box.style.height = `${m(A.h, B.h).toFixed(1)}px`;
       // The results fade while the box travels, and the chat builds around it.
       const on = p > GLIDE[0] && p < GLIDE[1], off = span(p, GLIDE[0] + 0.01, GLIDE[1] - 0.02), inn = span(p, GLIDE[0], GLIDE[1] - 0.03);
@@ -79,9 +88,9 @@ export function Sequence({ children, form }: { children: ReactNode; form: ReactN
       rows.forEach((r, i) => { const up = i === k ? -pass * row : clamp(pass - (k - 1 - i)) * row; r.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; });
       list.style.transform = `translate3d(0,${(-Math.max(0, over - pass * row) * span(p, 0.185, 0.25)).toFixed(1)}px,0)`;
       const place = 5 - Math.round(pass); if (place !== no) { const was = no; no = place; rank.textContent = `#${no}`; if (was) rank.animate([{ transform: `translateY(${place < was ? 70 : -70}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" }); }
-      const line = p < 0.06 ? 0 : p < 0.265 ? 1 : p < 0.43 ? 2 : p < 0.66 ? 3 : p < 0.91 ? 4 : 5;
+      const line = at < 0 ? -1 : p < 0.265 ? 0 : p < 0.43 ? 1 : p < 0.66 ? 2 : p < 0.91 ? 3 : 4;
       guide.style.setProperty("--p", clamp(p / 0.88).toFixed(4));
-      if (line !== sub) { sub = line; subs.forEach((s, i) => (s.dataset.on = i < line ? "past" : i === line ? "now" : "next")); guide.dataset.on = String(line < 5); guide.inert = line > 4; next.textContent = line === 0 ? "Start" : line === 4 ? "Check my website" : "Next"; }
+      if (line !== sub) { sub = line; subs.forEach((s, i) => (s.dataset.on = i < line ? "past" : i === line ? "now" : "next")); guide.dataset.on = String(line >= 0 && line < 4); guide.inert = line < 0 || line > 3; next.textContent = line === 3 ? "Check my website" : "Next"; }
     };
     const measure = () => {
       home = slots.map((s) => { let x = 0, y = 0, o: HTMLElement | null = s; while (o && o !== pin) { x += o.offsetLeft; y += o.offsetTop; o = o.offsetParent as HTMLElement | null; } return { x, y, w: s.offsetWidth, h: s.offsetHeight }; });
@@ -90,29 +99,27 @@ export function Sequence({ children, form }: { children: ReactNode; form: ReactN
     };
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
-      const dt = Math.min(0.05, (t - last) / 1000), goal = clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)); last = t;
-      const to = p < 0 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 12));
+      const dt = Math.min(0.05, (t - last) / 1000), goal = where(); last = t;
+      const to = p + (goal - p) * (1 - Math.exp(-dt * 12));
       if (Math.abs(to - p) > 0.00003) { p = to; paint(); }
     };
-    // The customer types by themself. The suggestions follow every letter.
-    let c = 0, timer = 0; setN(0);
-    const key = () => { setN(++c); if (c < QUERY.length) timer = window.setTimeout(key, 60 + Math.random() * 75); };
-    timer = window.setTimeout(key, 1100);
-    p = clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)); measure(); el.dataset.live = "";
+    setN(0); p = where(); measure(); el.dataset.live = "";
     const ro = new ResizeObserver(measure); ro.observe(pin); document.fonts?.ready.then(measure);
     const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (head) head.dataset.away = "false"; }); io.observe(el);
     return () => { clearTimeout(timer); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); if (head) head.dataset.away = "false"; };
   }, []);
   /** Moves on to the next beat, for anyone who presses instead of scrolling. */
   const go = () => {
-    const el = root.current!, len = el.offsetHeight - innerHeight, p = -el.getBoundingClientRect().top / len, to = STOPS.find((s) => s > p + 0.02) ?? 1, y = el.offsetTop + to * len;
+    const el = root.current!, len = el.offsetHeight - innerHeight, p = (-el.getBoundingClientRect().top / len - IN) / (1 - IN), to = STOPS.find((s) => s > p + 0.02) ?? 1, y = el.offsetTop + (IN + to * (1 - IN)) * len;
     if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.8 + (to - p) * 5, easing: (t: number) => 1 - (1 - t) ** 2 }); else scrollTo({ top: y, behavior: "smooth" });
   };
   let bit = 0;
   const piece = (s: string) => { const d = { "--i": bit++ }; return s.startsWith("*") ? <span key={s} style={v(d)}><strong>{s.slice(1, s.lastIndexOf("*"))}</strong>{s.slice(s.lastIndexOf("*") + 1)}</span> : <span key={s} style={v(d)}>{s}</span>; };
   return (
-    <section className="story" id="top" ref={root} data-tone="light" data-at="0" data-typed={n > 0}>
+    <section className="story" id="top" ref={root} data-tone="dark" data-at="3" data-typed={n > 0}>
       <div className="pin">
+        {/* 0. Us, so nobody wonders whose site this is */}
+        <div className="scene s3 open" data-on="true"><div className="tones" aria-hidden="true">{cols}</div>{title}<div className="lead"><p>{lead}</p><button type="button" className="peek" onClick={go}>See how customers find you<ArrowDown size={18} weight="bold" aria-hidden="true" /></button></div><div className="slot" /></div>
         <div className="app">
           {/* 1. The search page */}
           <div className="scene s0 goo" data-on="true">
@@ -152,7 +159,7 @@ export function Sequence({ children, form }: { children: ReactNode; form: ReactN
           </div>
         </div>
         {/* 4. Us */}
-        <div className="scene s3"><div className="tones" aria-hidden="true">{cols}</div>{children}<div className="slot" /></div>
+        <div className="scene s3 close"><div className="tones" aria-hidden="true">{cols}</div>{children}<div className="slot" /></div>
 
         <div className="box">
           <div className="b0" aria-hidden="true" onClick={go}><Ico n="gPlus" /><Ico n="gFind" /><span className="qry">{typed}<i className="car" /></span>
@@ -162,7 +169,7 @@ export function Sequence({ children, form }: { children: ReactNode; form: ReactN
           <div className="b1" aria-hidden="true"><Ico n="cPlus" /><span className="qry">{QUERY}</span><span className="hold">Ask ChatGPT</span><Ico n="cMic" /><b><Ico n="cSend" s={22} /><Ico n="cStop" s={22} /><Ico n="cVoice" s={22} /></b></div>
           <div className="b2">{form}</div>
         </div>
-        <div className="sub" data-on="true"><div className="cap" aria-hidden="true">{LINES.map((l, i) => <p key={l} data-on={i ? "next" : "now"}>{l.split(" ").map((w, k) => <span className="up" key={k} style={v({ "--i": k })}><span>{w}</span> </span>)}</p>)}</div><button type="button" className="next" onClick={go}><span>Start</span><ArrowDown size={20} weight="bold" aria-hidden="true" /></button></div>
+        <div className="sub" data-on="false"><div className="cap" aria-hidden="true">{LINES.map((l, i) => <p key={l} data-on={i ? "next" : "now"}>{l.split(" ").map((w, k) => <span className="up" key={k} style={v({ "--i": k })}><span>{w}</span> </span>)}</p>)}</div><button type="button" className="next" onClick={go}><span>Next</span><ArrowDown size={20} weight="bold" aria-hidden="true" /></button></div>
       </div>
     </section>
   );
