@@ -6,17 +6,13 @@ import { useEffect } from "react";
 export function Motion() {
   const path = usePathname();
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches || matchMedia("(pointer: coarse)").matches) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let stop = () => {}, dead = false;
-    Promise.all([import("lenis"), import("gsap"), import("gsap/ScrollTrigger")]).then(([{ default: Lenis }, { gsap }, { ScrollTrigger }]) => {
+    import("lenis").then(({ default: Lenis }) => {
       if (dead) return;
-      gsap.registerPlugin(ScrollTrigger);
-      const lenis = new Lenis({ lerp: 0.12, anchors: { offset: -70 } });
-      (window as unknown as { __lenis?: unknown }).__lenis = lenis;
-      const tick = (t: number) => lenis.raf(t * 1000);
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add(tick); gsap.ticker.lagSmoothing(0);
-      stop = () => { gsap.ticker.remove(tick); lenis.destroy(); };
+      // Wheel scrolling is eased. On touch, Lenis keeps the phone's own momentum and handles jumps to sections.
+      const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, anchors: { duration: 1.4 }, autoRaf: true });
+      stop = () => lenis.destroy();
     });
     return () => { dead = true; stop(); };
   }, []);

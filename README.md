@@ -19,7 +19,7 @@ Next.js site for Visible, an SEO and GEO agency in Limassol.
 
 - `lib/content.ts`: every service, industry, guide and FAQ. Add an entry and its page, share image, sitemap line, schema and llms.txt entry follow.
 - `lib/audit/`: the audit. `fetch.ts` only connects to public addresses. `checks.ts` holds the measured checks. `ai.ts` holds the prompt.
-- `components/engine.ts`: the seven slabs of the logo in WebGL, and how they widen into the next page. `components/Glass.tsx`: the light behind fluted glass. `components/Journey.tsx`: the four-step picture of how the service works.
+- `components/engine.ts`: the opening scene in WebGL, one fragment shader that traces the sky, sun, glass bars and water. `components/Sequence.tsx`: turns scroll into the camera's progress and the captions. `components/Glass.tsx`: the light behind fluted glass.
 
 ## Photo credits (Unsplash licence, free for commercial use)
 

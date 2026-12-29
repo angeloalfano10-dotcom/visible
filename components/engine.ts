@@ -1,168 +1,230 @@
 import { BARS, field } from "@/lib/bars";
 
 /**
- * The logo's seven bars as solid slabs. They turn to face the pointer, and the one it touches
- * shows its alabaster back. Scrolling out of the hero widens them until they join into the next page.
+ * The opening scene: the logo's seven bars as glass monoliths in a calm sea before sunrise.
+ * One fragment shader traces it all: sky, sun, bars, water and the reflections in it.
+ * Scrolling flies the camera between two bars and into the light. Touching the water makes rings.
  */
-const vert = `
-attribute vec3 p,n; uniform vec4 uBar; uniform vec2 uView; uniform float uA,uRef;
-varying vec3 vN,vP,vL; varying vec2 vU;
-void main(){
-  float c=cos(uA),s=sin(uA); mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);
-  vec3 q=R*vec3(p.x*uBar.y,(p.y+.5)*uBar.w,p.z*clamp(uBar.y*.2,.07,.4));
-  vL=n; vN=R*n; vU=vec2(p.x+.5,p.y+.5);
-  vP=vec3(uBar.x+q.x,uBar.z+(uRef>.5?-q.y-.05:q.y),q.z);
-  float w=13.-vP.z; gl_Position=vec4(vP.x*13./uView.x,vP.y*13./uView.y,(w*35.-300.)/25.,w);
-}`;
-// One copper light sits behind everything. Each slab bends it like fluted glass; the back is solid alabaster.
-const LIGHT = `
-uniform vec2 uLamp,uMid; uniform float uT;
-float g(vec2 d,float s){return exp(-dot(d,d)/(s*s));}
-float glow(vec2 q){
-  vec2 c=vec2(uMid.x*.7+uLamp.x*.62+sin(uT*.23)*.8+1.1,uMid.y-.5+uLamp.y*.16+sin(uT*.31)*.4);
-  return g(q-c,3.1)+.55*g(q-vec2(c.x*-.45+uMid.x-1.6,uMid.y-1.9),2.5)+.3*g(q-vec2(uMid.x+5.2,uMid.y+1.6),2.4);
-}
-vec3 ramp(float l){
-  vec3 c=mix(vec3(.05,.062,.075),vec3(.36,.135,.06),smoothstep(.02,.38,l));
-  c=mix(c,vec3(.80,.37,.18),smoothstep(.3,.78,l)); return mix(c,vec3(1.,.86,.73),smoothstep(.78,1.2,l));
-}`;
+const vert = `attribute vec2 p; void main(){ gl_Position=vec4(p,0.,1.); }`;
 const frag = `
-precision highp float; uniform vec4 uBar; uniform float uRef,uFlat;
-varying vec3 vN,vP,vL; varying vec2 vU; ${LIGHT}
-void main(){
-  vec3 ala=vec3(.96078,.95686,.94118), n=normalize(vN), v=normalize(vec3(0.,0.,13.)-vP), l=normalize(vec3(uLamp,5.)-vP), h=normalize(l+v);
-  float back=step(vL.z,-.5), side=step(.5,abs(vL.x)), u=vU.x*2.-1., px=.02/max(uBar.y,.02);
-  float y=uRef>.5?2.*uBar.z-.05-vP.y:vP.y, spec=pow(max(0.,dot(n,h)),60.);
-  vec2 q=vec2(uBar.x+u*(.55+.75*u*u)*uBar.y+n.x*2.4,y);
-  float li=glow(q);
-  vec3 c=ramp(li)*mix(.42,1.,smoothstep(-1.,.3,u))*mix(1.,.62,smoothstep(.72,1.,u));
-  c+=vec3(1.,.80,.64)*smoothstep(px*2.2,0.,1.-abs(u))*(.16+.75*li);
-  c+=vec3(1.,.93,.86)*smoothstep(.992,1.,vU.y)*.35+vec3(1.,.55,.32)*spec*.14;
-  c*=mix(.55,1.,smoothstep(0.,.5,vU.y));
-  if(back>.5) c=ala*(.55+.45*max(0.,dot(n,l)))*mix(.8,1.,vU.y)+spec*.05;
-  if(side>.5) c=ramp(li*1.15)*.75+.03;
-  if(uRef>.5){ float f=clamp(1.-(uBar.z-vP.y)/(uBar.w*.34),0.,1.); c=mix(ramp(glow(vP.xy)*.3)*.8,c,f*f*.42*(1.-uFlat)); }
-  else c=mix(c,ala,uFlat);
-  c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/120.*(1.-uFlat);
-  gl_FragColor=vec4(min(c,vec3(1.)),1.);
-}`;
-const hazeVert = `attribute vec3 p; uniform vec2 uView; varying vec2 w; void main(){ w=p.xy*2.*uView; gl_Position=vec4(p.xy*2.,.9999,1.); }`;
-const hazeFrag = `precision highp float; varying vec2 w; ${LIGHT}
-void main(){ vec3 c=mix(vec3(.03922,.05098,.06275),ramp(min(glow(w),.62)),.24); c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.23)))*43758.5)-.5)/110.; gl_FragColor=vec4(c,1.); }`;
-const SLOT = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], SUM = BARS.reduce((a, b) => a + b);
-const EDGE = BARS.map((_, i) => BARS.slice(0, i).reduce((a, b) => a + b, 0) / SUM);
-const clamp = (v: number) => Math.max(0, Math.min(1, v)), smooth = (v: number) => v * v * v * (v * (v * 6 - 15) + 10);
+precision highp float;
+uniform vec2 uR,uPan; uniform float uT,uF,uDay,uWhite; uniform vec3 uC,uS; uniform mat3 uM;
+uniform vec4 uB[7]; uniform vec4 uP[5];
+const float DEPTH=.42;
+float hash(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 
-function cube() {
-  const out: number[] = [];
-  for (const axis of [0, 1, 2]) for (const s of [-1, 1]) {
-    const a = (axis + 1) % 3, b = (axis + 2) % 3;
-    for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
-      const p = [0, 0, 0], n = [0, 0, 0];
-      p[axis] = s / 2; p[a] = i / 2; p[b] = j / 2; n[axis] = s;
-      out.push(...p, ...n);
-    }
-  }
-  return new Float32Array(out);
+vec3 sky(vec3 d){
+  float h=max(d.y,0.), az=.5+.5*dot(normalize(d.xz+1e-5),normalize(uS.xz)); az=pow(az,mix(7.,3.,uDay));
+  vec3 c=mix(mix(vec3(.62,.225,.085),vec3(1.05,.56,.30),uDay),mix(vec3(.17,.062,.045),vec3(.62,.27,.15),uDay),smoothstep(0.,.17,h));
+  c=mix(c,mix(vec3(.016,.024,.033),vec3(.20,.13,.12),uDay),smoothstep(.06,mix(.46,.95,uDay),h));
+  c=mix(mix(vec3(.018,.026,.035),vec3(.13,.09,.085),uDay),c,az);
+  vec2 q=vec2(d.x/(h+.16)*1.1+uT*.006,d.y*19.);
+  float cl=noise(q)*.6+noise(q*vec2(2.3,2.)+7.)*.4; cl=smoothstep(.46,.86,cl)*smoothstep(.015,.07,h)*(1.-smoothstep(.2,.46,h));
+  float s=max(dot(d,uS),0.);
+  c+=vec3(.95,.36,.13)*pow(s,14.)*mix(.24,.5,uDay)+vec3(1.,.55,.28)*pow(s,110.)*mix(.4,.9,uDay);
+  vec3 disc=mix(vec3(1.02,.50,.24),vec3(1.12,.86,.66),clamp(.25+uDay+(d.y-uS.y)*7.,0.,1.));
+  c=mix(c,disc,smoothstep(.99662,.99708,s));
+  return mix(c,c*.42+vec3(.10,.035,.02)*az,cl*mix(.8,.45,smoothstep(.9966,.9972,s)));
 }
+float bars(vec3 o,vec3 d,out vec3 n,out vec4 b){
+  float best=1e4; vec3 inv=1./(d+vec3(1e-6));
+  for(int i=0;i<7;i++){
+    vec4 q=uB[i]; vec3 half_=vec3(q.y,8.,DEPTH), c=o-vec3(q.x,q.z-8.,0.);
+    vec3 a=-c*inv,k=abs(inv)*half_,t1=a-k,t2=a+k; float tn=max(max(t1.x,t1.y),t1.z),tf=min(min(t2.x,t2.y),t2.z);
+    if(tn<tf&&tn>0.&&tn<best){ best=tn; b=q; n=-sign(d)*step(t1.yzx,t1.xyz)*step(t1.zxy,t1.xyz); }
+  }
+  return best;
+}
+vec3 glass(vec3 p,vec3 d,vec3 n,vec4 b){
+  float u=clamp((p.x-b.x)/b.y,-1.,1.), top=b.z-p.y; vec3 c;
+  if(abs(n.z)>.5){
+    // Fluted glass: every bar bends the sky behind it like a lens.
+    vec3 r=normalize(d+vec3(-u*(.10+.16*u*u)-.02,.0,0.)); float low=smoothstep(.0,-.12,r.y); r.y=max(r.y,.004);
+    c=sky(r)*vec3(.80,.74,.72)*(1.-.62*low);
+    float px=.028/b.y, edge=smoothstep(1.-px*1.6,1.-px*.4,abs(u));
+    c*=mix(1.,.34,smoothstep(.35,1.,-u))*mix(1.,.6,smoothstep(.8,1.,u));
+    c+=vec3(.030,.042,.052)*(1.-.5*abs(u));
+    c+=mix(vec3(.55,.24,.12),vec3(1.,.72,.5),uDay)*edge*(.28+.5*step(0.,u));
+  } else if(abs(n.x)>.5){
+    float s=max(0.,dot(n,normalize(vec3(uS.x*3.,0.,uS.z)))); float w=(p.z+DEPTH)/(2.*DEPTH);
+    c=sky(normalize(vec3(-n.x*.12+uS.x,.05,-1.)))*(.10+.46*pow(1.-w,2.2))*mix(1.,.30,smoothstep(.3,4.2,p.y))*(.86+.14*noise(vec2(p.z*34.,p.y*.7)))+vec3(.018,.022,.026);
+    c+=vec3(1.,.62,.38)*smoothstep(.97,1.,1.-w)*.22;
+  } else c=sky(reflect(d,n))*.8;
+  c+=vec3(1.,.66,.42)*smoothstep(.035,.0,top)*.35;
+  c+=vec3(1.,.62,.38)*b.w*(.12+.5*smoothstep(1.2,0.,top));
+  return c*mix(.45,1.,smoothstep(0.,.5,p.y));
+}
+vec2 swell(vec2 p,float far){
+  vec2 g=vec2(0.),d=vec2(.94,.34); float f=.55,a=.030;
+  for(int i=0;i<8;i++){
+    float ph=dot(d,p)*f+uT*sqrt(f)*.95+float(i)*1.7; float c=cos(ph); g+=d*c*a; p+=d*c*a*1.6;
+    d=mat2(.54,-.84,.84,.54)*d; f*=1.62; a*=far>12.+float(8-i)*7.?.0:.93;
+  }
+  return g;
+}
+void main(){
+  vec2 uv=(gl_FragCoord.xy*2.-uR)/uR.y-uPan; vec3 d=normalize(uM*vec3(uv,uF)),o=uC,n,c; vec4 b;
+  float tb=bars(o,d,n,b), tw=d.y<-.0004?-o.y/d.y:1e4;
+  if(tb<tw) c=glass(o+d*tb,d,n,b);
+  else if(tw<1e3){
+    vec3 p=o+d*tw; vec2 g=swell(p.xz,tw)/(1.+tw*.028);
+    for(int i=0;i<5;i++){ vec4 r=uP[i]; if(r.w<=0.) continue; vec2 v=p.xz-r.xy; float l=length(v)+1e-3,x=l-r.z*1.5; g+=v/l*sin(x*9.)*exp(-abs(x)*2.6)*exp(-r.z*.95)*r.w*.2; }
+    n=normalize(vec3(-g.x,1.,-g.y)); vec3 r=reflect(d,n); r.y=abs(r.y)+.002; r=normalize(r);
+    vec3 m; vec4 k; float tr=bars(p+vec3(0.,.002,0.),r,m,k);
+    vec3 re=tr<1e3?glass(p+r*tr,r,m,k):sky(r);
+    if(tr>1e3) re+=vec3(1.5,.72,.30)*smoothstep(.9962,.9972,dot(r,uS))*(.8+uDay*.5);
+    float f=.03+.97*pow(1.-max(dot(n,-d),0.),4.);
+    c=mix(mix(vec3(.007,.014,.019),vec3(.07,.075,.075),uDay),re,clamp(.12+.88*f,0.,1.)*.92);
+    vec3 e=normalize(vec3(d.x,.006,d.z)); c=mix(c,sky(e),1.-exp(-tw*.0085));
+  } else c=sky(d);
+  c=c*1.18/(1.+c*.24);
+  vec2 q=gl_FragCoord.xy/uR; c*=mix(1.,smoothstep(1.35,.35,length((q-.5)*vec2(1.,1.1))),.35*(1.-smoothstep(0.,.6,uWhite)));
+  float sun=max(dot(d,uS),0.), w=clamp(uWhite*2.2-(1.-pow(sun,2.))*1.2,0.,1.); w=w*w*(3.-2.*w);
+  c=mix(c+vec3(1.,.72,.48)*uWhite*.35*(1.-w),vec3(.96078,.95686,.94118),max(w,smoothstep(.82,1.,uWhite)));
+  c+=(hash(gl_FragCoord.xy+fract(uT)*61.)-.5)*.014*(1.-w);
+  gl_FragColor=vec4(c,1.);
+}`;
+
+const X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52];
+type Shot = { at: number; x: number; y: number; z: number; yaw: number; pitch: number; f: number; px: number; py: number; sun: number; day: number; white: number };
+const smooth = (t: number) => t * t * (3 - 2 * t), lerp = (a: number, b: number, t: number) => a + (b - a) * t, clamp = (t: number) => Math.max(0, Math.min(1, t));
+const GAP = (38.25 - 30.25) / 6;
 
 export function start(host: HTMLElement, canvas: HTMLCanvasElement, still: boolean) {
-  const gl = canvas.getContext("webgl", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  const gl = canvas.getContext("webgl", { antialias: false, alpha: false, depth: false, powerPreference: "high-performance" });
   if (!gl) throw new Error("No WebGL");
-  const program = (vs: string, fs: string) => {
-    const pr = gl.createProgram()!;
-    for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }
-    gl.bindAttribLocation(pr, 0, "p"); gl.bindAttribLocation(pr, 1, "n"); gl.linkProgram(pr);
-    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(pr) || "Shader failed");
-    const U = (n: string) => gl.getUniformLocation(pr, n);
-    return { pr, view: U("uView"), lamp: U("uLamp"), mid: U("uMid"), t: U("uT"), bar: U("uBar"), a: U("uA"), ref: U("uRef"), flat: U("uFlat") };
-  };
-  const slab = program(vert, frag), haze = program(hazeVert, hazeFrag);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, cube(), gl.STATIC_DRAW);
-  for (const [a, at] of [[0, 0], [1, 12]]) { gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 3, gl.FLOAT, false, 24, at); }
-  gl.enable(gl.DEPTH_TEST); gl.clearColor(0.03922, 0.05098, 0.06275, 1);
+  const pr = gl.createProgram()!;
+  for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(pr, s); }
+  gl.linkProgram(pr);
 
-  let W = 0, H = 0, unit = 1, boxes: number[][] = [], stage = [0, 0, 1, 1], hero = true, grow = 0;
+  const phone = matchMedia("(pointer: coarse)").matches;
+  let W = 0, H = 0, tall = false, scale = phone ? Math.min(devicePixelRatio, 1.15) : Math.min(1.5, Math.max(1.35, devicePixelRatio)), shots: Shot[] = [], end: Shot;
+  const size = () => { canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale); gl.viewport(0, 0, canvas.width, canvas.height); };
   const layout = () => {
-    // Phones resize the viewport as the address bar hides; ignore that jitter.
-    if (innerWidth === W && Math.abs(innerHeight - H) < 130 && W) return;
-    W = innerWidth; H = innerHeight;
-    const d = Math.min(devicePixelRatio, 1.75);
-    canvas.width = W * d; canvas.height = H * d; gl.viewport(0, 0, canvas.width, canvas.height);
-    unit = (2 * Math.tan((19 * Math.PI) / 180) * 13) / H;
-    const el = document.querySelector<HTMLElement>(".hero .markbox")?.getBoundingClientRect(), wide = W > 900;
-    boxes = [el ? [el.left, el.top + scrollY, el.width, el.height] : [W * 0.05, H * 0.12, W * 0.9, H * 0.5], wide ? [W * 0.56, H * 0.2, W * 0.38, H * 0.56] : [W * 0.06, H * 0.34, W * 0.88, H * 0.34]];
+    // The canvas is as tall as the largest viewport, so a phone's address bar never resizes it.
+    const w = host.clientWidth, h = host.clientHeight;
+    if (w === W && h === H) return;
+    W = w; H = h; const a = W / H; tall = a < 0.9;
+    const s = (at: number, o: Partial<Shot>): Shot => ({ at, x: 0, y: 1, z: 9, yaw: 0, pitch: 0, f: 1.7, px: 0, py: 0, sun: 0.075, day: 0, white: 0, ...o });
+    // Distance that lets the whole logo fit the width of this screen.
+    const z = (5.1 * 1.7) / ((tall ? 0.84 : 0.66) * a), px = tall ? 0 : a * 0.16, py = tall ? -0.2 : 0.02;
+    shots = [
+      s(0, { z, px, py, y: 0.95 }),
+      s(0.27, { x: tall ? 0.7 : 0.2, z: tall ? z * 0.52 : z * 0.66, y: 0.7, px: px * 0.4, py: tall ? -0.12 : -0.1, sun: 0.095, day: 0.12 }),
+      s(0.5, { x: GAP, z: 2.4, y: 0.62, py: -0.12, sun: 0.12, day: 0.36 }),
+      s(0.71, { x: GAP + 0.1, z: -3, y: 0.85, py: -0.1, sun: 0.17, day: 0.72 }),
+      s(1, { x: GAP + 0.5, z: -9, y: 1.5, py: 0, sun: 0.26, day: 1, white: 1 }),
+    ];
+    end = s(1, tall ? { z: z * 1.05, y: 1.1, py: 0.12, sun: 0.045, day: 0 } : { x: -3.9, z: 12.6, y: 0.8, py: -0.1, sun: 0.05, day: 0.04 });
+    size();
   };
   layout();
 
-  // Each slab is a spring. `goal` counts half turns: odd shows the alabaster back.
-  const turn = new Float32Array(7), vel = new Float32Array(7), goal = new Float32Array(7), wait = new Float32Array(7);
-  let mx = -1, my = -1, aim = 0, lx = -3, ly = 4, hover = -1, quiet = 3, idle = 6, key = 0, age = 0, clock = 0, ping = field.ping;
-  const barAt = (x: number, y: number) => {
-    if (mx < 0 || grow > 0.02 || y < stage[1] - 20 || y > stage[1] + stage[3] + 20) return -1;
-    const u = ((x - stage[0]) / stage[2]) * 60.5;
-    return SLOT.findIndex((v, i) => u >= v - (i ? (v - SLOT[i - 1] - BARS[i - 1] * 1.2) / 2 : 2) && u < v + BARS[i] * 1.2 + (i < 6 ? (SLOT[i + 1] - v - BARS[i] * 1.2) / 2 : 1));
+  const names = ["uR", "uPan", "uT", "uF", "uDay", "uWhite", "uC", "uS", "uM", "uB", "uP"] as const;
+  const U = {} as Record<(typeof names)[number], WebGLUniformLocation | null>;
+  let ready = false;
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const boot = () => {
+    // Asking for the result early would freeze the page while the driver compiles.
+    if (parallel && !gl.getProgramParameter(pr, parallel.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr) || [vert, frag].length); cancelAnimationFrame(raf); return false; }
+    gl.useProgram(pr);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    for (const n of names) U[n] = gl.getUniformLocation(pr, n);
+    host.classList.add("on");
+    return (ready = true);
   };
-  const wave = (from: number) => { for (let i = 0; i < 7; i++) wait[i] = 0.001 + Math.abs(i - from) * 0.075; };
-  const move = (e: PointerEvent) => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY; } };
-  const press = (e: PointerEvent) => {
-    if ((e.target as Element).closest?.("a,button,input,textarea,label")) return;
-    const keep = mx; mx = 0; const i = barAt(e.clientX, e.clientY); mx = keep;
-    if (i >= 0) { quiet = 0; wave(i); }
+
+  const rise = new Float32Array(7).fill(still ? 1 : 0), vel = new Float32Array(7), lift = new Float32Array(7), glow = new Float32Array(7);
+  const rings = Array.from({ length: 5 }, () => [0, 0, 9, 0]), B = new Float32Array(28), P = new Float32Array(20);
+  let clock = 0, age = 0, mx = 0, my = 0, ax = 0, ay = 0, over = false, hover = -1, ring = 0, key = 0, ping = field.ping, lastX = 0, lastY = 0, cam = { ...shots[0] };
+
+  const view = (cx: number, cy: number) => {
+    // Pointer position to a ray, with the same maths as the shader.
+    const u = (cx * 2 - W) / H - cam.px, v = (H - cy * 2) / H - cam.py;
+    return { dx: u / cam.f, dy: v / cam.f };
   };
+  const splash = (cx: number, cy: number, amp: number) => {
+    const { dx, dy } = view(cx, cy);
+    if (dy > -0.015) return;
+    const t = cam.y / -dy; if (t > 26) return;
+    rings[ring++ % 5] = [cam.x + dx * t, cam.z - t, 0, amp];
+  };
+  const barAt = (cx: number, cy: number) => {
+    if (cam.z < 1.5) return -1;
+    const { dx, dy } = view(cx, cy), x = cam.x + dx * cam.z, y = cam.y + dy * cam.z;
+    return y < 0 || y > 6 ? -1 : X.findIndex((v, i) => Math.abs(x - (v + BARS[i] * 0.6 - 30.25) / 6) < BARS[i] * 0.1 + 0.12);
+  };
+  const busy = (e: Event) => (e.target as Element).closest?.("a,button,input,textarea,label,.head");
+  const move = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    mx = (e.clientX / W) * 2 - 1; my = (e.clientY / H) * 2 - 1; over = !busy(e); hover = over ? barAt(e.clientX, e.clientY) : -1;
+    if (over && Math.hypot(e.clientX - lastX, e.clientY - lastY) > 110) { lastX = e.clientX; lastY = e.clientY; splash(e.clientX, e.clientY, 0.5); }
+  };
+  const press = (e: PointerEvent) => { if (busy(e)) return; const i = barAt(e.clientX, e.clientY); if (i >= 0) { vel[i] -= 1.6; glow[i] = 1; } else splash(e.clientX, e.clientY, 1); };
   // Typing a web address plays the bars, one per character.
-  const type = (e: Event) => { if ((e.target as HTMLInputElement).name === "audit") { wait[key++ % 7] = 0.001; quiet = 0; } };
+  const type = (e: Event) => { if ((e.target as HTMLInputElement).name === "audit") { const i = key++ % 7; vel[i] += 1.1; glow[i] = 0.8; } };
   addEventListener("pointermove", move, { passive: true }); addEventListener("pointerdown", press, { passive: true });
   addEventListener("resize", layout); document.addEventListener("input", type);
 
   const draw = (dt: number) => {
-    hero = scrollY < H * 2.4; stage = boxes[hero ? 0 : 1];
-    grow = hero && !still ? clamp((scrollY / H - 0.09) / 0.42) : 0;
-    clock += dt; age += dt; quiet += dt;
-    if (field.ping !== ping) { ping = field.ping; wave(0); }
-    const now = barAt(mx, my);
-    if (now !== hover) { hover = now; quiet = 0; }
-    // Left alone, one bar at a time turns.
-    if (quiet > 3.4) { quiet = 1; idle = (idle + 3) % 7; }
-    const lit = grow > 0.02 ? -1 : hover >= 0 ? hover : quiet > 1 && quiet < 2.9 && age > 3 ? idle : -1;
-    const want = mx >= 0 ? (mx - W / 2) * unit : Math.sin(clock * 0.4) * 5, ease = 1 - Math.exp(-dt * 4);
-    aim += (want - aim) * ease; lx += (want - lx) * ease; ly += ((my >= 0 ? (H / 2 - my) * unit + 1.5 : 3) - ly) * ease;
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const [x, y, w, h] = stage;
-    for (const s of [haze, slab]) {
-      gl.useProgram(s.pr); gl.uniform2f(s.view, (W / 2) * unit, (H / 2) * unit); gl.uniform2f(s.lamp, lx, ly); gl.uniform1f(s.t, clock);
-      gl.uniform2f(s.mid, (x + w / 2 - W / 2) * unit, (H / 2 - y - h / 2) * unit);
-      // The cube's front face, stretched over the screen, is the backdrop.
-      if (s === haze) gl.drawArrays(gl.TRIANGLES, 30, 6);
+    clock += dt; age += dt * (field.p > 0.06 ? 3 : 1); // someone already scrolling should find the bars standing
+    if (field.ping !== ping) { ping = field.ping; for (let i = 0; i < 7; i++) { vel[i] += 0.5 + i * 0.12; glow[i] = 1; } }
+    const p = field.p;
+    if (field.stage === "contact") cam = { ...end };
+    else {
+      const j = Math.max(0, Math.min(shots.length - 2, shots.findIndex((s) => s.at > p) - 1 < 0 ? (p >= 1 ? shots.length - 2 : 0) : shots.findIndex((s) => s.at > p) - 1));
+      const a = shots[j], b = shots[j + 1], pa = shots[j - 1] ?? a, nb = shots[j + 2] ?? b, t = clamp((p - a.at) / (b.at - a.at));
+      // Hermite curve through the shots, so the camera never stops or jerks between them.
+      const curve = (k: keyof Shot) => {
+        const h = b.at - a.at, m0 = j ? ((b[k] - pa[k]) / (b.at - pa.at)) * h : 0, m1 = nb === b ? 0 : ((nb[k] - a[k]) / (nb.at - a.at)) * h, t2 = t * t, t3 = t2 * t;
+        return (2 * t3 - 3 * t2 + 1) * a[k] + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * b[k] + (t3 - t2) * m1;
+      };
+      for (const k of ["x", "y", "z", "px", "py", "sun", "day", "white"] as const) cam[k] = curve(k);
+      cam.white = smooth(clamp((p - 0.69) / 0.115)); cam.day = clamp(cam.day);
     }
+    const e = 1 - Math.exp(-dt * 3), loose = still ? 0 : 1 - smooth(clamp((p - 0.3) / 0.25));
+    ax += (mx - ax) * e; ay += (my - ay) * e;
+    const ox = (ax * 0.55 + (phone ? Math.sin(clock * 0.22) * 0.3 : 0)) * loose, oy = -ay * 0.16 * loose + Math.sin(clock * 0.6) * 0.012;
+    const yaw = -ox / Math.max(4, cam.z) * 0.85, cs = Math.cos(yaw), sn = Math.sin(yaw);
     for (let i = 0; i < 7; i++) {
-      const k = clamp(grow * 1.42 - (6 - i) * 0.07), tall = smooth(clamp(k * 1.7)), full = smooth(clamp((k - 0.22) / 0.78));
-      const slotX = x + (SLOT[i] / 60.5) * w, slotW = ((BARS[i] * 1.2) / 60.5) * w;
-      const left = slotX + (EDGE[i] * W - 2 - slotX) * full, wide = slotW + ((BARS[i] / SUM) * W + 4 - slotW) * full;
-      const top = y + (-24 - y) * tall, foot = y + h + (H + 24 - y - h) * tall;
-      if (!still) {
-        if (wait[i] > 0 && (wait[i] -= dt) <= 0) goal[i] += 2;
-        const cx = (slotX + slotW / 2 - W / 2) * unit, face = Math.atan((aim - cx) / 9) * 0.8 * Math.min(1, age) * (1 - smooth(clamp(k * 2.4)));
-        const to = -goal[i] * Math.PI + (i === lit ? -Math.PI : 0) + face;
-        // Two half steps keep the spring steady on slow frames.
-        for (let n = 0; n < 2; n++) { vel[i] += ((to - turn[i]) * 46 - vel[i] * 9.5) * dt * 0.5; turn[i] += vel[i] * dt * 0.5; }
-      }
-      gl.uniform4f(slab.bar, (left + wide / 2 - W / 2) * unit, wide * unit, (H / 2 - foot) * unit, (foot - top) * unit);
-      gl.uniform1f(slab.a, turn[i]); gl.uniform1f(slab.flat, smooth(clamp((k - 0.3) / 0.6)));
-      for (const r of [0, 1]) { if (r && tall > 0.5) continue; gl.uniform1f(slab.ref, r); gl.drawArrays(gl.TRIANGLES, 0, 36); }
+      const go = still ? 1 : smooth(clamp((age - 0.15 - i * 0.13) / 1.9));
+      if (!still && rise[i] < 0.02 && go >= 0.02) rings[i % 5] = [(X[i] + BARS[i] * 0.6 - 30.25) / 6, 0.5, 0, 0.7];
+      rise[i] = go;
+      const want = i === hover && loose > 0.5 ? 0.34 : 0;
+      vel[i] += ((want - lift[i]) * 60 - vel[i] * 9) * dt; lift[i] += vel[i] * dt; glow[i] += ((i === hover ? 0.55 : 0) - glow[i]) * (1 - Math.exp(-dt * 5));
+      B.set([(X[i] + BARS[i] * 0.6 - 30.25) / 6, BARS[i] * 0.1, lerp(-0.4, tall ? 4.7 : 4.3, rise[i]) + lift[i], glow[i]], i * 4);
     }
+    rings.forEach((r, i) => { r[2] += dt; if (r[2] > 5) r[3] = 0; P.set(r, i * 4); });
+    const sx = field.stage === "contact" ? (tall ? 0.03 : 0.415) : lerp(tall ? 0.1 : 0.122, 0, smooth(clamp(p / 0.6))), l = Math.hypot(sx, cam.sun, 1);
+    gl.uniform2f(U.uR, canvas.width, canvas.height); gl.uniform2f(U.uPan, cam.px, cam.py); gl.uniform1f(U.uT, clock); gl.uniform1f(U.uF, cam.f);
+    gl.uniform1f(U.uDay, cam.day); gl.uniform1f(U.uWhite, field.stage === "contact" ? 0 : cam.white);
+    gl.uniform3f(U.uC, cam.x + ox, cam.y + oy, cam.z); gl.uniform3f(U.uS, sx / l, cam.sun / l, -1 / l);
+    gl.uniformMatrix3fv(U.uM, false, [cs, 0, -sn, 0, 1, 0, -sn, 0, -cs]);
+    gl.uniform4fv(U.uB, B); gl.uniform4fv(U.uP, P);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
-  let raf = 0, last = performance.now(), live = true;
-  const frame = (t: number) => { raf = requestAnimationFrame(frame); draw(Math.min(0.05, (t - last) / 1000)); last = t; };
-  const once = () => draw(0.016);
-  host.classList.add("on");
-  if (still) { once(); addEventListener("scroll", once, { passive: true }); } else raf = requestAnimationFrame(frame);
+
+  let raf = 0, last = performance.now(), live = true, sum = 0, n = 0;
+  const frame = (t: number) => {
+    raf = requestAnimationFrame(frame);
+    if (!ready && !boot()) { last = t; return; }
+    const ms = t - last; last = t; draw(Math.min(0.05, ms / 1000));
+    if (still) { cancelAnimationFrame(raf); return; }
+    // Slow device: draw fewer pixels rather than fewer frames.
+    if (age > 1.2 && ms < 250) { sum += ms; if (++n === 24) { const avg = sum / n; sum = n = 0; if (avg > 21 && scale > 0.55) { scale = Math.max(0.55, scale * 0.82); size(); } } }
+  };
+  raf = requestAnimationFrame(frame);
+  const redraw = () => { if (still && ready) draw(0); };
+  addEventListener("resize", redraw);
   return {
     /** Stop drawing while opaque sections cover the canvas. */
-    play(on: boolean) { if (still || on === live) return; live = on; cancelAnimationFrame(raf); if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } },
+    play(on: boolean) { if (on === live) return; live = on; cancelAnimationFrame(raf); if (on) { last = performance.now(); raf = requestAnimationFrame(frame); } },
     stop() {
-      cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", press); removeEventListener("resize", layout);
-      document.removeEventListener("input", type); removeEventListener("scroll", once);
+      cancelAnimationFrame(raf); removeEventListener("pointermove", move); removeEventListener("pointerdown", press); removeEventListener("resize", layout); removeEventListener("resize", redraw);
+      document.removeEventListener("input", type);
     },
   };
 }

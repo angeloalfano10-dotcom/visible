@@ -28,10 +28,6 @@ export function Glyph({ kind, live }: { kind: string; live?: boolean }) {
   return <div className={`gl${live ? " live" : ""}`} aria-hidden="true">{Array.from({ length: GLYPH_N }, (_, n) => <b key={n} className={n === GLYPH_N - 1 ? "c" : undefined} style={v({ "--h": glyph(kind, n), "--n": n, "--f": BARS[n] })} />)}</div>;
 }
 const X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], W = [1.2, 2, 3, 4.2, 5.5, 7, 8.5];
-/** The logo's bars, drawn by the page itself. The 3D slabs take over in the same place once they load. */
-export function Mark() {
-  return <div className="markbox" aria-hidden="true">{X.map((x, n) => <i key={n} style={v({ left: `${(x / 60.5) * 100}%`, width: `${(W[n] / 60.5) * 100}%`, "--n": n })} />)}</div>;
-}
 export function Logo() {
   return <Link href="/" className="logo" aria-label="Visible, home"><svg viewBox="0 0 60.5 36" aria-hidden="true">{X.map((x, n) => <rect key={n} x={x} width={W[n]} height="36" style={v({ "--n": n })} />)}</svg>Visible</Link>;
 }
