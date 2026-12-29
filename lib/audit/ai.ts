@@ -59,7 +59,8 @@ export function readAiReply(raw: string): AiReport {
 export async function askStrategist(report: Report, pages: { url: string; title: string; h1: string[]; h2: string[]; text: string }[], signal: AbortSignal): Promise<AiReport> {
   const input = {
     measured: { score: report.score, categories: report.categories, checks: report.checks.map(({ id, status, title, evidence }) => ({ id, status, title, evidence })), description: report.facts.description, language: report.facts.lang },
-    pages: pages.map((p, i) => ({ url: p.url, title: p.title, h1: p.h1.slice(0, 3), h2: p.h2.slice(0, 20), text: p.text.slice(0, i ? 3500 : 9000) })),
+    quotable: report.tech.passages.map((p) => p.text), businessFacts: report.tech.entity,
+    pages: pages.slice(0, 7).map((p, i) => ({ url: p.url, title: p.title, h1: p.h1.slice(0, 3), h2: p.h2.slice(0, 20), text: p.text.slice(0, i ? 3500 : 9000) })),
   };
   const res = await fetch(`${process.env.OPENROUTER_BASE_URL || "https://openrouter.ai/api/v1"}/chat/completions`, {
     method: "POST", signal,

@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
 import { Audit } from "@/components/Audit";
 import { AuditBar } from "@/components/AuditBar";
-import { Disciplines } from "@/components/Disciplines";
 import { JsonLd } from "@/components/JsonLd";
-import { LeadForm } from "@/components/LeadForm";
-import { Statement } from "@/components/Statement";
-import { Example } from "@/components/Example";
+import { Contact } from "@/components/Contact";
 import { Sequence } from "@/components/Sequence";
+import { Work } from "@/components/Work";
 import { Faqs, Weight } from "@/components/ui";
 import { homeFaqs } from "@/lib/content";
 import { faqPage, orgRef, organization, webpage, website } from "@/lib/schema";
 import { site } from "@/lib/site";
 
+/** The five things people ask before they buy. */
+const faqs = ["What does it cost?", "How long does SEO take?", "Can you guarantee first place on Google?", "Is the audit really free?", "What is GEO?"].map((q) => homeFaqs.find((f) => f.q === q)!);
 const title = "SEO and GEO Agency in Limassol, Cyprus | Visible";
 const description = "Visible is an SEO and GEO agency in Limassol, Cyprus. Rank in Google and get cited by ChatGPT, Gemini and Perplexity. Start with a free live site audit.";
 export const metadata: Metadata = { title: { absolute: title }, description, alternates: { canonical: "/" }, openGraph: { title, description, url: "/" } };
@@ -19,21 +19,19 @@ export const metadata: Metadata = { title: { absolute: title }, description, alt
 export default function Home() {
   return (
     <>
-      <JsonLd graph={[organization(), website(), webpage("/", title, description), faqPage("/", homeFaqs), { "@type": "WebApplication", "@id": `${site.url}/#audit-tool`, name: "Visible website audit", url: `${site.url}/#audit`, applicationCategory: "BusinessApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, provider: orgRef, description: "Free audit that reads a website live and checks crawl access, indexing, content, structure, AI answer readiness, trust and speed." }]} />
-      <Sequence beats={["Your customers search on Google.", "Now they ask ChatGPT too.", "We make you visible."]}>
-        <div className="say"><h1><span className="k">SEO and GEO agency in Limassol, Cyprus</span> <span className="ln"><Weight now>Get found on Google</Weight></span> <span className="ln"><Weight now>and in ChatGPT.</Weight></span></h1></div>
-        <div className="act"><p className="lead">We improve your website and content, so customers find you first when they search Google or ask AI.</p><AuditBar /></div>
+      <JsonLd graph={[organization(), website(), webpage("/", title, description), faqPage("/", faqs), { "@type": "WebApplication", "@id": `${site.url}/#audit-tool`, name: "Visible website audit", url: `${site.url}/#audit`, applicationCategory: "BusinessApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, provider: orgRef, description: "Free audit that reads a website live and runs live technical tests on crawl access, indexing, content, structure, AI answer readiness, trust and speed." }]} />
+      <Sequence form={<AuditBar />}>
+        <h1>Get found on Google and in ChatGPT.</h1>
+        <p className="lead">We improve your website and content, so customers find you first. See where you stand today, free.</p>
       </Sequence>
-      <Disciplines />
-      <Example />
+      <Work />
       <Audit />
-        <Statement />
-        <section className="faqs" id="faq" data-tone="light">
-          <h2 className="h2"><Weight>Common questions.</Weight></h2><Faqs items={homeFaqs} />
+        <section className="faqs plain" id="faq" data-tone="light">
+          <h2 className="h2"><Weight>Questions</Weight></h2><Faqs items={faqs} />
         </section>
-        <section className="sec dark con" id="contact" data-tone="dark">
-          <div className="wrap two2"><div><h2 className="h2"><Weight>Talk to us.</Weight></h2><p className="lead">Tell us about your business. We will reply with what we would do first.</p></div><LeadForm /></div>
-        </section>
+        <Contact>
+          <h2 className="h2"><Weight>Talk to us</Weight></h2><ol className="how"><li data-in="">Tell us your website.</li><li data-in="" style={{ "--d": 3 } as React.CSSProperties}>We reply with a plan and a fixed price.</li><li data-in="" style={{ "--d": 6 } as React.CSSProperties}>We do the work and report every month.</li></ol>
+        </Contact>
     </>
   );
 }

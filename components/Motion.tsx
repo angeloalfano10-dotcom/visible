@@ -21,13 +21,21 @@ export function Motion() {
 
   useEffect(() => {
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-    const watch = (root: ParentNode) => root.querySelectorAll("[data-in]:not(.in)").forEach((el) => io.observe(el));
+    // The name at the very foot of the page can never rise past the line above, so it has its own.
+    const low = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); low.disconnect(); } }), { threshold: 0.35 });
+    const watch = (root: ParentNode) => root.querySelectorAll("[data-in]:not(.in)").forEach((el) => (el.matches(".giant") ? low : io).observe(el));
     watch(document);
-    const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof HTMLElement) { if (n.matches("[data-in]")) io.observe(n); watch(n); } })));
+    const mo = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => { if (n instanceof HTMLElement) { if (n.matches("[data-in]")) io.observe(n); watch(n); wake(n); } })));
     mo.observe(document.body, { childList: true, subtree: true });
 
+    // Moving pictures only run while they are on screen.
+    const story = document.querySelector(".story"), past = new IntersectionObserver(([e]) => e.target.toggleAttribute("data-rest", !e.isIntersecting));
+    if (story) past.observe(story);
+    const live = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("on", e.isIntersecting)), { rootMargin: "0px 0px -10% 0px" });
+    const wake = (root: ParentNode) => root.querySelectorAll("[data-live]").forEach((el) => live.observe(el));
+    wake(document);
     const over = (e: PointerEvent) => {
-      const b = (e.target as Element).closest?.<HTMLElement>(".btn");
+      const b = (e.target as Element).closest?.<HTMLElement>(".btn,.six li");
       if (!b || (e.relatedTarget instanceof Node && b.contains(e.relatedTarget))) return;
       const r = b.getBoundingClientRect();
       b.dataset.side = e.clientX > r.left + r.width / 2 ? "r" : "l";
@@ -39,7 +47,9 @@ export function Motion() {
     const measure = () => { letters = [...document.querySelectorAll<HTMLElement>(".wt.now i")].map((el) => { const r = el.getBoundingClientRect(); return { el, x: r.left + r.width / 2 + scrollX, y: r.top + r.height / 2 + scrollY }; }); };
     const paint = () => {
       raf = 0;
-      const near = document.querySelectorAll<HTMLElement>(".btn.mag");
+      const pic = document.querySelector<HTMLElement>(".bento a:hover .pic, .show:hover .pic");
+      if (pic) { const r = pic.getBoundingClientRect(); pic.style.setProperty("--mx", ((mx - r.left) / r.width - 0.5).toFixed(3)); pic.style.setProperty("--my", ((my - r.top) / r.height - 0.5).toFixed(3)); }
+      const near = document.querySelectorAll<HTMLElement>("main .btn");
       near.forEach((b) => { const r = b.getBoundingClientRect(), dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2); b.style.translate = Math.abs(dx) < r.width / 2 + 40 && Math.abs(dy) < r.height / 2 + 40 ? `${dx * 0.14}px ${dy * 0.22}px` : ""; });
       if (letters.length && scrollY < innerHeight) for (const l of letters) {
         const d = Math.hypot(mx + scrollX - l.x, my + scrollY - l.y);
@@ -52,7 +62,7 @@ export function Motion() {
       addEventListener("pointermove", move, { passive: true });
       if (title) ready = window.setTimeout(() => { measure(); document.querySelectorAll(".wt.now").forEach((t) => t.classList.add("near")); addEventListener("resize", measure); }, 2300);
     }
-    return () => { io.disconnect(); mo.disconnect(); document.removeEventListener("pointerover", over); removeEventListener("pointermove", move); removeEventListener("resize", measure); clearTimeout(ready); cancelAnimationFrame(raf); };
+    return () => { io.disconnect(); mo.disconnect(); live.disconnect(); past.disconnect(); low.disconnect(); document.removeEventListener("pointerover", over); removeEventListener("pointermove", move); removeEventListener("resize", measure); clearTimeout(ready); cancelAnimationFrame(raf); };
   }, [path]);
   return null;
 }

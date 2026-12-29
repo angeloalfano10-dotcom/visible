@@ -36,6 +36,16 @@ test("AI replies are cleaned, and useless ones rejected", () => {
   assert.throws(() => readAiReply('{"verdict":"x"}'));
 });
 test("a noindex page is capped", () => {
-  const r = score({} as never, [{ id: "noindex", category: "access", title: "", status: "fail", weight: 1, evidence: "" }, ...["access", "indexing", "content", "structure", "answers", "trust", "speed"].map((c) => ({ id: c, category: c as never, title: "", status: "pass" as const, weight: 3 as const, evidence: "" }))]);
+  const r = score({} as never, [{ id: "noindex", category: "access", title: "", status: "fail", weight: 1, evidence: "" }, ...["access", "indexing", "content", "structure", "answers", "trust", "speed"].map((c) => ({ id: c, category: c as never, title: "", status: "pass" as const, weight: 3 as const, evidence: "" }))], {} as never);
   assert.equal(r.score, 25);
+});
+
+test("a picked fix raises the score by what the report says it is worth", async () => {
+  const { gain, rate } = await import("../lib/audit/score.ts");
+  const checks = ["access", "indexing", "content", "structure", "answers", "trust", "speed"].flatMap((c, i) => [
+    { id: `${c}1`, category: c as never, title: "", status: i % 2 ? "fail" as const : "warn" as const, weight: 3 as const, evidence: "" },
+    { id: `${c}2`, category: c as never, title: "", status: "pass" as const, weight: 1 as const, evidence: "" }]);
+  const now = rate(checks).score;
+  assert.equal(rate(checks, new Set(checks.map((c) => c.id))).score, 100);
+  for (const c of checks) assert.ok(Math.abs(rate(checks, new Set([c.id])).score - now - gain(checks, c)) <= 1.2);
 });

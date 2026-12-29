@@ -78,7 +78,7 @@ export type Fetched = {
 
 export const USER_AGENT = "Mozilla/5.0 (compatible; VisibleAudit/1.0)";
 
-function once(url: URL, timeout: number, maxBytes: number): Promise<Omit<Fetched, "hops">> {
+function once(url: URL, timeout: number, maxBytes: number, agent: string): Promise<Omit<Fetched, "hops">> {
   return new Promise((resolve, reject) => {
     const started = performance.now();
     const lib = url.protocol === "https:" ? https : http;
@@ -91,7 +91,7 @@ function once(url: URL, timeout: number, maxBytes: number): Promise<Omit<Fetched
     };
     const req = lib.get(url, {
       lookup: safeLookup,
-      headers: { "user-agent": USER_AGENT, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "accept-encoding": "gzip, br, deflate", "accept-language": "en" },
+      headers: { "user-agent": agent, accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8", "accept-encoding": "gzip, br, deflate", "accept-language": "en" },
     }, (res) => {
       const ttfb = Math.round(performance.now() - started);
       const enc = res.headers["content-encoding"];
@@ -125,12 +125,12 @@ function once(url: URL, timeout: number, maxBytes: number): Promise<Omit<Fetched
   });
 }
 
-export async function fetchPublic(start: URL, { timeout = 9000, maxBytes = 3_000_000 } = {}): Promise<Fetched> {
+export async function fetchPublic(start: URL, { timeout = 9000, maxBytes = 3_000_000, agent = USER_AGENT } = {}): Promise<Fetched> {
   let url = start;
   const hops: string[] = [];
   for (let i = 0; i < 6; i++) {
     assertAllowed(url);
-    const res = await once(url, timeout, maxBytes);
+    const res = await once(url, timeout, maxBytes, agent);
     const to = res.headers.location;
     if (res.status >= 300 && res.status < 400 && to) {
       hops.push(url.href);

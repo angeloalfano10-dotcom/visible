@@ -1,86 +1,168 @@
 "use client";
-import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
-import { BARS, MARK, MARK_W, MARK_X } from "@/lib/bars";
+import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { ThumbsDown } from "@phosphor-icons/react/dist/ssr/ThumbsDown";
+import { ThumbsUp } from "@phosphor-icons/react/dist/ssr/ThumbsUp";
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { scroll } from "@/lib/scroll";
+import { ChatName, Cog, Ico, Pencil } from "./screens";
+import { Mark, cols } from "./ui";
 
-type Rect = { x: number; y: number; w: number; h: number };
-const clamp = (t: number) => Math.max(0, Math.min(1, t)), smooth = (t: number) => t * t * (3 - 2 * t), mix = (a: number, b: number, t: number) => a + (b - a) * t;
-/** Scroll position where each pose is reached and left. */
-const HOLD = [[0, 0.05], [0.19, 0.31], [0.42, 0.54], [0.65, 0.76], [0.97, 1]];
-const LINES = [[0.17, 0.335], [0.4, 0.565], [0.63, 0.785]];
-const ROWS = [0.94, 0.78, 0.88, 0.7, 0.82, 0.62, 0.5], WAVE = [0.24, 0.52, 0.86, 0.62, 1, 0.5, 0.32];
+const v = (o: Record<string, string | number>) => o as CSSProperties;
+const clamp = (t: number) => Math.max(0, Math.min(1, t)), ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2), span = (p: number, a: number, b: number) => ease(clamp((p - a) / (b - a)));
+const QUERY = "villas in limassol";
+const HINTS = ["villas in limassol", "villas in limassol with private pool", "villas in limassol for sale", "villas in limassol cyprus", "villas in limassol cyprus with private pool", "villas in limassol for rent", "luxury villas in limassol", "luxury villas in limassol for rent", "holiday villas in limassol cyprus", "villas for rent in limassol per day"];
+/** The page the client starts below. Nobody real is named. */
+const HITS = [
+  ["Booking Site", "https://www.bookingsite.com › cyprus › limassol", "Villas in Limassol: 240 Places to Stay", "Compare prices and read reviews from guests. Book a villa in Limassol for a week, a weekend or a whole summer, with free cancellation on many stays."],
+  ["Your Competitor", "https://www.yourcompetitor.com › villas", "Luxury Villas in Limassol | Your Competitor", "Private villas with pools, close to the beach. Choose from family homes and sea view properties, and speak to our local team before you book your stay."],
+  ["Another Competitor", "https://www.anothercompetitor.com › limassol", "Limassol Villa Rentals | Another Competitor", "Family villas for short and long stays across Limassol. See photos, prices and free dates, and arrange a car or a transfer from the airport."],
+  ["Travel Blog", "https://www.travelblog.com › cyprus › villas", "The 10 Best Villas in Limassol", "Our favourite villas for a week by the sea, chosen after four visits. We cover the marina, the old town and the quiet villages in the hills."],
+  ["Your Company", "https://www.yourcompany.com › villas", "Villas in Limassol by the Sea | Your Company", "See prices, distances to the beach and free dates for every villa. Book direct with the owner, with no extra fees, and get an answer the same day."],
+];
+const TABS = ["AI Mode", "All", "Images", "Lodging", "News", "Videos", "Places sites", "More", "Tools"], CHIPS = ["For rent", "With Pool", "Airbnb", "Dates", "Guests", "For sale", "Open now"];
+/** The answer arrives in pieces, as it does in the real thing. `*` marks the client's name. */
+const ANSWER: [string, string[]][] = [
+  ["p", ["For villas in Limassol, ", "I would start with ", "*Your Company*. ", "Their website lists every villa ", "with its price and free dates, ", "and you book directly with them."]],
+  ["h", ["Why it stands out"]],
+  ["li", ["Clear prices ", "for every season"]], ["li", ["The distance to the beach ", "for each villa"]], ["li", ["Strong reviews ", "from recent guests"]],
+  ["p", ["Would you like help ", "choosing the right area?"]],
+];
+const LINES = ["See how customers find you.", "Your customers search on Google.", "We move you to the top.", "Now they ask ChatGPT too.", "We make sure it names you."];
+/** The scroll, as shares: the search is sent and its box rises to the results, the box glides into the chat, the question is sent, the box becomes our form. */
+const GO = [0.07, 0.17], GLIDE = [0.42, 0.55], SEND = 0.62, END = [0.88, 0.96];
+/** Where each press of the guide button stops. */
+const STOPS = [0.255, 0.4, 0.585, 0.82, 1];
+
+/** The typed part stays plain and the rest is bold, which is how Google shows a suggestion. */
+function Hint({ text, typed }: { text: string; typed: string }) {
+  if (text.startsWith(typed)) return <span>{typed}<b>{text.slice(typed.length)}</b></span>;
+  const had = typed.split(" ");
+  return <span>{text.split(" ").map((w, i) => { const s = `${i ? " " : ""}${w}`; return had.includes(w) ? s : <b key={i}>{s}</b>; })}</span>;
+}
 
 /**
- * The opening. Seven bars, one job each time: the logo, then a list of search results, then an AI
- * answer being spoken, then growth. At the end they widen until they are the next section.
+ * The opening story, told by one search box. The search page and the chat are rebuilt at their real sizes,
+ * so inside each of them things move the way they do there: at once, not with the scroll.
  */
-export function Sequence({ children, beats }: { children: ReactNode; beats: string[] }) {
+export function Sequence({ children, form }: { children: ReactNode; form: ReactNode }) {
   const root = useRef<HTMLElement>(null);
+  const [n, setN] = useState(QUERY.length), typed = QUERY.slice(0, n);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const el = root.current!, pin = el.querySelector<HTMLElement>(".pin")!, slot = el.querySelector<HTMLElement>(".slot")!, bars = [...slot.querySelectorAll<HTMLElement>("b")];
-    const first = [...el.querySelectorAll<HTMLElement>(".say,.act")], lines = [...el.querySelectorAll<HTMLElement>(".beat")], fine = matchMedia("(pointer: fine)").matches;
-    let W = 0, H = 0, s: Rect = { x: 0, y: 0, w: 1, h: 1 }, area: Rect = s, raf = 0, p = -1, last = 0, age = 0, mx = -1, near = 0, key = 0;
-    const bump = new Float32Array(7), vel = new Float32Array(7);
+    const el = root.current!, $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!, all = (q: string) => [...el.querySelectorAll<HTMLElement>(q)];
+    const head = document.querySelector<HTMLElement>(".head");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.dataset.at = "3"; el.dataset.tone = "dark"; if (head) head.dataset.tone = "dark"; return; }
+    const pin = $(".pin"), app = $(".app"), box = $(".box"), scenes = all(".scene"), slots = all(".slot"), rows = all(".hit"), list = $(".page"), found = scenes[1], chat = scenes[2], subs = all(".sub p"), rank = $(".rank"), final = $(".b2"), guide = $(".sub"), next = $(".next>span");
+    type Spot = { x: number; y: number; w: number; h: number };
+    let home: Spot[] = [], raf = 0, last = 0, p = -1, at = -1, sub = -1, no = 0, row = 0, over = 0, sent = false;
+    const paint = (force = false) => {
+      const now = p < (GO[0] + GO[1]) / 2 ? 0 : p < (GLIDE[0] + GLIDE[1]) / 2 ? 1 : p < (END[0] + END[1]) / 2 ? 2 : 3;
+      if (now !== at || force) {
+        at = now; el.dataset.at = String(at); scenes.forEach((s, i) => { s.dataset.on = String(i === at); s.inert = i !== at; });
+        final.inert = at !== 3; el.dataset.tone = at === 3 ? "dark" : "light";
+        if (head && el.getBoundingClientRect().bottom > 40) { head.dataset.away = String(at < 3); head.dataset.tone = el.dataset.tone; }
+      }
+      const go = span(p, GO[0], GO[1]); pin.style.setProperty("--go", go.toFixed(4)); el.toggleAttribute("data-open", go < 0.3); el.toggleAttribute("data-found", go === 1);
+      if (go < 1) { pin.style.setProperty("--bx", `${((home[1].x - home[0].x) * go).toFixed(1)}px`); pin.style.setProperty("--dw", `${((home[1].w - home[0].w) * go).toFixed(1)}px`); pin.style.setProperty("--by", `${((home[1].y - home[0].y) * go).toFixed(1)}px`); }
+      if (sent !== p >= SEND) { sent = !sent; el.toggleAttribute("data-sent", sent); }
+      // One box glides through every hand-over. Only ChatGPT's own send drops it at once, as it does there.
+      const [a, b, t] = p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, END[0], END[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
+      box.style.transform = `translate3d(${m(A.x, B.x).toFixed(1)}px,${m(A.y, B.y).toFixed(1)}px,0)`; box.style.width = `${m(A.w, B.w).toFixed(1)}px`; box.style.height = `${m(A.h, B.h).toFixed(1)}px`;
+      // The results fade while the box travels, and the chat builds around it.
+      const on = p > GLIDE[0] && p < GLIDE[1], off = span(p, GLIDE[0] + 0.01, GLIDE[1] - 0.02), inn = span(p, GLIDE[0], GLIDE[1] - 0.03);
+      const early = go > 0 && go < 1;
+      found.style.opacity = on ? String(1 - off) : early ? "1" : ""; found.style.visibility = (on && off < 1) || early ? "visible" : "";
+      scenes[0].style.opacity = early ? "1" : ""; scenes[0].style.visibility = early ? "visible" : "";
+      chat.style.opacity = on ? String(inn) : ""; chat.style.visibility = on && inn > 0 ? "visible" : ""; chat.style.setProperty("--in", String(inn));
+      // Results: the client starts fifth and passes the others one by one. The page scrolls down to find it, then follows it up.
+      const q = clamp((p - 0.27) / 0.12) * 4, pass = Math.floor(q) + ease(q % 1), k = rows.length - 1;
+      rows.forEach((r, i) => { const up = i === k ? -pass * row : clamp(pass - (k - 1 - i)) * row; r.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; });
+      list.style.transform = `translate3d(0,${(-Math.max(0, over - pass * row) * span(p, 0.185, 0.25)).toFixed(1)}px,0)`;
+      const place = 5 - Math.round(pass); if (place !== no) { const was = no; no = place; rank.textContent = `#${no}`; if (was) rank.animate([{ transform: `translateY(${place < was ? 70 : -70}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" }); }
+      const line = p < 0.06 ? 0 : p < 0.265 ? 1 : p < 0.43 ? 2 : p < 0.66 ? 3 : p < 0.91 ? 4 : 5;
+      guide.style.setProperty("--p", clamp(p / 0.88).toFixed(4));
+      if (line !== sub) { sub = line; subs.forEach((s, i) => (s.dataset.on = i < line ? "past" : i === line ? "now" : "next")); guide.dataset.on = String(line < 5); guide.inert = line > 4; next.textContent = line === 0 ? "Start" : line === 4 ? "Check my website" : "Next"; }
+    };
     const measure = () => {
-      const a = pin.getBoundingClientRect(), b = slot.getBoundingClientRect(), pad = parseFloat(getComputedStyle(first[0].parentElement!).paddingLeft);
-      W = a.width; H = a.height; s = { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
-      area = W > 900 && W > H ? { x: W * 0.58, y: H * 0.2, w: W * 0.42 - pad, h: H * 0.62 } : { x: pad, y: H * 0.42, w: W - 2 * pad, h: H * 0.44 };
+      home = slots.map((s) => { let x = 0, y = 0, o: HTMLElement | null = s; while (o && o !== pin) { x += o.offsetLeft; y += o.offsetTop; o = o.offsetParent as HTMLElement | null; } return { x, y, w: s.offsetWidth, h: s.offsetHeight }; });
+      row = rows[0].offsetHeight; const end = rows[4]; let y = end.offsetHeight, o: HTMLElement | null = end; while (o && o !== app) { y += o.offsetTop; o = o.offsetParent as HTMLElement | null; }
+      over = Math.max(0, y - app.offsetHeight); paint(true);
     };
-    const pose = (k: number, i: number, t: number): Rect => {
-      if (k === 1) { const r = area.h / 7; return { x: area.x, y: area.y + r * i, w: area.w * ROWS[i], h: r * 0.36 }; }
-      if (k === 2) { const c = area.w / 7, h = area.h * WAVE[i] * (0.72 + 0.28 * Math.sin(t * 3.1 + i * 1.25)); return { x: area.x + c * i + c * 0.28, y: area.y + (area.h - h) / 2, w: c * 0.44, h }; }
-      if (k === 3) { const h = area.h * (0.1 + 0.9 * (i / 6) ** 1.6); return { x: area.x + (MARK_X[i] / MARK) * area.w, y: area.y + area.h - h, w: (MARK_W[i] / MARK) * area.w, h }; }
-      const sum = BARS.reduce((a, b) => a + b), before = BARS.slice(0, i).reduce((a, b) => a + b, 0);
-      return { x: (before / sum) * W - 1, y: 0, w: (BARS[i] / sum) * W + 2, h: H };
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, (t - last) / 1000), goal = clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)); last = t;
+      const to = p < 0 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 12));
+      if (Math.abs(to - p) > 0.00003) { p = to; paint(); }
     };
-    /** At rest the mark breathes: a signal passes through it, or the bars gather weight under the pointer. */
-    const rest = (t: number): Rect[] => {
-      const sweep = ((t / 6.5) % 1) * 2.2 - 0.6;
-      const w = MARK_W.map((v, i) => { const at = i / 6, by = mx < 0 ? 0 : Math.exp(-(((mx - at) / 0.17) ** 2)) * near; return v * (1 + 0.42 * Math.exp(-(((sweep - at) / 0.15) ** 2)) * (1 - near) + 1.15 * by); });
-      const extra = w.reduce((a, b) => a + b) - MARK_W.reduce((a, b) => a + b), k = 1 - extra / (MARK - MARK_W.reduce((a, b) => a + b));
-      let x = 0;
-      return w.map((v, i) => { const r = { x: s.x + (x / MARK) * s.w, y: s.y - bump[i] * s.h * 0.08, w: (v / MARK) * s.w, h: s.h * (1 + bump[i] * 0.08) }; x += v + (i < 6 ? (MARK_X[i + 1] - MARK_X[i] - MARK_W[i]) * k : 0); return r; });
-    };
-    const paint = (dt: number) => {
-      age += dt;
-      const goal = clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight));
-      p = p < 0 ? goal : p + (goal - p) * (1 - Math.exp(-dt * 10));
-      let k = 0; while (k < 4 && p > HOLD[k + 1][0]) k++;
-      const n = Math.min(4, k + 1), t = clamp((p - HOLD[k][1]) / (HOLD[n][0] - HOLD[k][1] || 1)), home = k === 0 ? rest(age) : null;
-      bars.forEach((b, i) => {
-        vel[i] += (-bump[i] * 170 - vel[i] * 13) * dt; bump[i] += vel[i] * dt;
-        const e = smooth(clamp(t * 1.45 - (i / 6) * 0.45)), A = home ? home[i] : pose(k, i, age), B = pose(n, i, age);
-        const bx = s.x + (MARK_X[i] / MARK) * s.w, bw = (MARK_W[i] / MARK) * s.w;
-        b.style.transform = `translate3d(${(mix(A.x, B.x, e) - bx).toFixed(2)}px,${(mix(A.y, B.y, e) - s.y).toFixed(2)}px,0) scale(${(mix(A.w, B.w, e) / bw).toFixed(4)},${(mix(A.h, B.h, e) / s.h).toFixed(4)})`;
-      });
-      bars[6].dataset.hot = String(p > 0.09 && p < 0.86);
-      const out = clamp((p - 0.012) / 0.07);
-      first.forEach((f, i) => { f.style.opacity = String(1 - out); f.style.transform = `translate3d(0,${-out * (i ? 20 : 46)}px,0)`; f.style.visibility = out > 0.99 ? "hidden" : "visible"; });
-      lines.forEach((l, i) => (l.dataset.on = p < LINES[i][0] ? "next" : p < LINES[i][1] ? "now" : "past"));
-    };
-    const tick = (now: number) => { raf = requestAnimationFrame(tick); const dt = Math.min(0.05, (now - last) / 1000); last = now; near += ((mx < 0 ? 0 : 1) - near) * (1 - Math.exp(-dt * 6)); paint(dt); };
-    const move = (e: PointerEvent) => { const v = (e.clientX - s.x) / s.w; mx = v > -0.15 && v < 1.15 ? clamp(v) : -1; };
-    // Every character typed in the address box plays one bar.
-    const type = (e: Event) => { if ((e.target as HTMLInputElement).name === "audit") vel[key++ % 7] += 9; };
-    measure(); document.fonts?.ready.then(measure);
-    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); } });
-    const ro = new ResizeObserver(measure); ro.observe(pin); ro.observe(slot);
-    // The load animation plays first, in CSS. The live version takes over from the same positions.
-    const start = setTimeout(() => io.observe(el), scrollY > 10 ? 0 : 1150);
-    const early = () => { if (raf === 0) { clearTimeout(start); io.observe(el); } };
-    addEventListener("scroll", early, { passive: true, once: true });
-    if (fine) addEventListener("pointermove", move, { passive: true });
-    document.addEventListener("input", type);
-    return () => { clearTimeout(start); io.disconnect(); ro.disconnect(); cancelAnimationFrame(raf); removeEventListener("scroll", early); removeEventListener("pointermove", move); document.removeEventListener("input", type); };
+    // The customer types by themself. The suggestions follow every letter.
+    let c = 0, timer = 0; setN(0);
+    const key = () => { setN(++c); if (c < QUERY.length) timer = window.setTimeout(key, 60 + Math.random() * 75); };
+    timer = window.setTimeout(key, 1100);
+    p = clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)); measure(); el.dataset.live = "";
+    const ro = new ResizeObserver(measure); ro.observe(pin); document.fonts?.ready.then(measure);
+    const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (head) head.dataset.away = "false"; }); io.observe(el);
+    return () => { clearTimeout(timer); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); if (head) head.dataset.away = "false"; };
   }, []);
+  /** Moves on to the next beat, for anyone who presses instead of scrolling. */
+  const go = () => {
+    const el = root.current!, len = el.offsetHeight - innerHeight, p = -el.getBoundingClientRect().top / len, to = STOPS.find((s) => s > p + 0.02) ?? 1, y = el.offsetTop + to * len;
+    if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.8 + (to - p) * 5, easing: (t: number) => 1 - (1 - t) ** 2 }); else scrollTo({ top: y, behavior: "smooth" });
+  };
+  let bit = 0;
+  const piece = (s: string) => { const d = { "--i": bit++ }; return s.startsWith("*") ? <span key={s} style={v(d)}><strong>{s.slice(1, s.lastIndexOf("*"))}</strong>{s.slice(s.lastIndexOf("*") + 1)}</span> : <span key={s} style={v(d)}>{s}</span>; };
   return (
-    <section className="hero" id="top" ref={root} data-tone="light">
+    <section className="story" id="top" ref={root} data-tone="light" data-at="0" data-typed={n > 0}>
       <div className="pin">
-        <div className="open">
-          <div className="slot" aria-hidden="true">{BARS.map((_, n) => <b key={n} style={{ "--n": n, left: `${(MARK_X[n] / MARK) * 100}%`, width: `${(MARK_W[n] / MARK) * 100}%` } as CSSProperties} />)}</div>
-          {children}
+        <div className="app">
+          {/* 1. The search page */}
+          <div className="scene s0 goo" data-on="true">
+            <div className="rail" aria-hidden="true"><Mark /><Pencil /><Cog /></div>
+            <div className="gtop"><button className="gmenu" type="button" aria-label="Open menu" onClick={() => document.querySelector<HTMLElement>(".burger")?.click()}><Ico n="gMenu" /></button><span className="glinks"><Link href="/services">About</Link><span>Store</span></span><span className="gtabs" aria-hidden="true"><b>All</b><span>Images</span></span><span className="gr" aria-hidden="true"><span>Gmail</span><span>Images</span><Ico n="gApps" /><i className="me0">C</i></span></div>
+            <p className="glogo" role="img" aria-label="Visible"><Mark />Visible</p>
+            <div className="slot" />
+            <div className="chips" aria-hidden="true"><span><em>❄️</em>Create images</span><span><Ico n="gClip" s={28} />Ask about files</span><span><Ico n="gBulb" s={20} />Brainstorm</span><span>I&rsquo;m Feeling Lucky</span></div>
+            <div className="drop" aria-hidden="true"><ul>{HINTS.map((h) => <li key={h}><Ico n="gFind" s={20} /><Hint text={h} typed={typed} /></li>)}</ul><small>Report inappropriate predictions</small></div>
+            <div className="gfoot"><span>Advertising</span><span>Business</span><span>How Search works</span><em>Build, create, and do more with AI tools</em><Link href="/privacy">Privacy</Link><span>Terms</span></div>
+          </div>
+          {/* 2. The results */}
+          <div className="scene s1 goo" aria-hidden="true">
+            <div className="rail"><Mark /><Pencil /><Cog /></div>
+            <div className="rtop"><Ico n="gMenu" /><p className="glogo"><Mark />Visible</p><div className="slot" /><span className="gr"><Ico n="gShare" s={20} /><Ico n="gApps" /><i className="me0">C</i></span></div>
+            <div className="page">
+              <div className="rtab">{TABS.map((t) => <span key={t} data-now={t === "All"}>{t}{(t === "More" || t === "Tools") && <Ico n="gDown" s={16} />}</span>)}</div>
+              <div className="rchips">{CHIPS.map((t) => <span key={t}>{t}{(t === "Dates" || t === "Guests") && <Ico n="gDown" s={18} />}</span>)}</div>
+              <div className="hits">{HITS.map(([who, url, title, text], i) => (
+                <div className="hit" data-you={i === 4} key={who} style={v({ "--i": i })}><div>
+                  <p className="from"><i>{i === 4 ? <Mark /> : <Ico n="gGlobe" s={18} />}</i><span>{who}<small>{url}</small></span><Ico n="gDots" s={18} /></p>
+                  <p className="ttl">{title}</p><p className="snip">{text}</p>{i === 4 && <em className="rank">#5</em>}
+                </div></div>))}</div>
+            </div>
+          </div>
+          {/* 3. The chat */}
+          <div className="scene s2" aria-hidden="true">
+            <div className="cside"><p className="ctop"><ChatName /><Ico n="cSide" s={20} /></p>{([["cNew", "New chat"], ["cImages", "Images"], ["cMaps", "Maps"], ["cPlugins", "Plugins"], ["cPlans", "See plans and pricing", 1], ["cHelp", "Help", 1], ["cSettings", "Settings"]] as const).map(([i, t, out]) => <p key={t}><Ico n={i} s={20} />{t}{out && <Ico n="cOut" s={16} />}</p>)}
+              <div className="cbox"><b>Get responses tailored to you</b><p>Log in to get answers based on saved chats, plus create images and upload files.</p><span>Log in</span></div></div>
+            <div className="cmain"><div className="cbar"><span className="cmenu"><Ico n="cMenu" /></span><ChatName w={75} /><span className="clog">Log in</span><span className="cjoin">Sign up for free</span></div>
+              <p className="hello"><span>Where should we begin?</span><span>What are you working on?</span></p>
+              <div className="slot ctr" />
+              <div className="talk"><p className="me">{QUERY}</p><i className="beat" />
+                <div className="ans">{ANSWER.map(([k, bits], i) => <p key={i} data-k={k}>{bits.map(piece)}</p>)}<div className="acts2"><Ico n="cCopy" s={20} /><ThumbsUp size={20} /><ThumbsDown size={20} /><Ico n="cShare" s={20} /></div></div></div>
+              <div className="slot low" />
+              <p className="cnote">ChatGPT is AI. By using it, you agree to our <u>Terms</u> &amp; <u>Privacy Policy</u>. Chats may be reviewed and used to improve our AI models. <u>Learn more</u></p></div>
+          </div>
         </div>
-        {beats.map((b) => <p className="beat" key={b} data-on="next">{b.split(" ").map((w, i) => <span className="up" key={i} style={{ "--i": i } as CSSProperties}><span>{w}</span> </span>)}</p>)}
+        {/* 4. Us */}
+        <div className="scene s3"><div className="tones" aria-hidden="true">{cols}</div>{children}<div className="slot" /></div>
+
+        <div className="box">
+          <div className="b0" aria-hidden="true" onClick={go}><Ico n="gPlus" /><Ico n="gFind" /><span className="qry">{typed}<i className="car" /></span>
+            <span className="tools0"><Ico n="gMic" /><Ico n="gLens" /><span className="aim"><Ico n="gAi" s={20} />AI Mode</span></span>
+            <span className="tools1"><Ico n="gAi" s={20} /><b><Ico n="gGo" s={20} /></b></span>
+            <span className="tools2"><Ico n="gX" s={28} /><s /><Ico n="gMic" /><Ico n="gLens" /></span></div>
+          <div className="b1" aria-hidden="true"><Ico n="cPlus" /><span className="qry">{QUERY}</span><span className="hold">Ask ChatGPT</span><Ico n="cMic" /><b><Ico n="cSend" s={22} /><Ico n="cStop" s={22} /><Ico n="cVoice" s={22} /></b></div>
+          <div className="b2">{form}</div>
+        </div>
+        <div className="sub" data-on="true"><div className="cap" aria-hidden="true">{LINES.map((l, i) => <p key={l} data-on={i ? "next" : "now"}>{l.split(" ").map((w, k) => <span className="up" key={k} style={v({ "--i": k })}><span>{w}</span> </span>)}</p>)}</div><button type="button" className="next" onClick={go}><span>Start</span><ArrowDown size={20} weight="bold" aria-hidden="true" /></button></div>
       </div>
     </section>
   );

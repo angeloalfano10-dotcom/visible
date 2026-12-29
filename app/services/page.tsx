@@ -1,8 +1,7 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { EndAudit, Inner, PageHead } from "@/components/Inner";
 import { JsonLd } from "@/components/JsonLd";
+import { Tiles } from "@/components/Tiles";
 import { services as items } from "@/lib/content";
 import { abs, breadcrumb, organization, webpage, website } from "@/lib/schema";
 const title = "SEO and GEO Services in Cyprus", description = "Search services from Limassol: technical SEO, content, local SEO, GEO, digital PR, conversion and measurement. Take one, or all seven together.";
@@ -12,8 +11,8 @@ export default function Page() {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage("/services", title, description, "CollectionPage"), breadcrumb("/services", trail), { "@type": "ItemList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.h1, url: abs(`/services/${x.slug}`) })) }]} />
-      <Inner><PageHead fig={6} trail={trail} h1="Search services in Limassol and Cyprus" answer="Visible offers seven search services: technical SEO, content, local SEO, generative engine optimisation (GEO), digital PR, conversion and measurement. Most projects start with an audit, then use the two or three that will earn the most." />
-      <section className="sec pg" ><div className="wrap"><ul className="idx">{items.map((x) => <li key={x.slug}><Link href={`/services/${x.slug}`}><h2>{x.name}</h2><p>{x.line}</p><ArrowRight size={24} aria-hidden="true" /></Link></li>)}</ul></div></section>
+      <Inner><PageHead kind="technical-seo" trail={trail} h1="Search services in Limassol and Cyprus" answer="Seven services. Most companies need two or three. A free audit shows which." />
+      <section className="work"><Tiles as="h2" items={items.map((x) => ({ href: `/services/${x.slug}`, title: x.name, line: x.line, kind: x.slug }))} /></section>
       <EndAudit />
     </Inner></>
   );

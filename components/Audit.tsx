@@ -6,19 +6,22 @@ import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Printer } from "@phosphor-icons/react/dist/ssr/Printer";
 import { X } from "@phosphor-icons/react/dist/ssr/X";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { BARS, MARK, MARK_W, MARK_X } from "@/lib/bars";
-import { CATEGORIES, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
+import { BAND_W, BAND_X } from "@/lib/bars";
+import { rate } from "@/lib/audit/score";
+import { CATEGORIES, TESTS, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
 import { AuditBar } from "./AuditBar";
+import { FixFirst, startingPicks } from "./FixFirst";
 import { LeadForm } from "./LeadForm";
+import { Record as TechRecord } from "./Record";
+import { Keys } from "./Keys";
 import { Glyph, Slats, Weight } from "./ui";
 
-const Icon = ({ s }: { s: Status }) => (
+export const Icon = ({ s }: { s: Status }) => (
   <><span className="vh">{s === "pass" ? "Passed" : s === "warn" ? "Could be better" : "Problem"}: </span>
     {s === "pass" ? <Check className="ok" size={18} weight="bold" aria-hidden="true" /> : s === "warn" ? <Minus className="mid" size={18} weight="bold" aria-hidden="true" /> : <X className="bad" size={18} weight="bold" aria-hidden="true" />}</>
 );
-const IMPACT = ["Not scored", "Small impact", "Medium impact", "Large impact"];
 
-function Code({ text }: { text: string }) {
+export function Code({ text }: { text: string }) {
   const [did, set] = useState(false);
   return (
     <div className="code"><pre>{text}</pre>
@@ -47,14 +50,15 @@ export function Audit() {
   const root = useRef<HTMLElement>(null), rep = useRef<HTMLDivElement>(null), ctl = useRef<AbortController | null>(null);
   const [phase, setPhase] = useState<"idle" | "run" | "done">("idle");
   const [url, setUrl] = useState(""), [step, setStep] = useState(""), [err, setErr] = useState("");
-  const [log, setLog] = useState<{ text: string; status: Status; category: CategoryId }[]>([]);
+  const [log, setLog] = useState<{ text: string; evidence: string; status: Status; category: CategoryId }[]>([]);
   const [report, setReport] = useState<Report | null>(null), [ai, setAi] = useState<AiReport | null>(null), [aiState, setAiState] = useState<"" | "busy" | "failed">("");
-  const [cat, setCat] = useState<CategoryId | null>(null);
+  const [picks, setPicks] = useState<ReadonlySet<string>>(new Set());
+  const [bar, setBar] = useState(false);
 
   const run = useCallback(async (raw: string) => {
     ctl.current?.abort();
     const c = (ctl.current = new AbortController());
-    setUrl(raw); setErr(""); setLog([]); setReport(null); setAi(null); setAiState(""); setCat(null); setPhase("run"); setStep("Connecting");
+    setUrl(raw); setErr(""); setLog([]); setReport(null); setAi(null); setAiState(""); setPicks(new Set()); setPhase("run"); setStep("Connecting");
     root.current?.querySelector(".scan")?.scrollIntoView({ block: "start" });
     const fail = (m: string) => { setErr(m); setPhase("idle"); };
     try {
@@ -73,7 +77,7 @@ export function Audit() {
           const e = JSON.parse(line) as AuditEvent;
           if (e.type === "step") setStep(e.text);
           else if (e.type === "found") { setLog((l) => [...l, e]); await new Promise((r) => setTimeout(r, wait)); }
-          else if (e.type === "report") { got = true; setReport(e.report); setPhase("done"); }
+          else if (e.type === "report") { got = true; setReport(e.report); setPicks(startingPicks(e.report.checks)); setPhase("done"); }
           else if (e.type === "ai-start") setAiState("busy");
           else if (e.type === "ai") { setAi(e.ai); setAiState(""); }
           else if (e.type === "ai-off") setAiState(e.reason === "failed" ? "failed" : "");
@@ -102,65 +106,50 @@ export function Audit() {
     const mine = log.filter((l) => l.category === id);
     return mine.length ? mine.reduce((n, l) => n + (l.status === "pass" ? 1 : l.status === "warn" ? 0.5 : 0), 0) / mine.length : 0;
   };
-  // The seven bars ask their questions in turn, then stand at this website's scores.
-  const [ask, setAsk] = useState(0);
+  // The reminder bar stays while the report is read, and leaves once the form itself is on screen.
   useEffect(() => {
-    if (phase !== "idle" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setAsk((n) => (n + 1) % 7), 2600);
-    return () => clearInterval(t);
-  }, [phase]);
-  const order: Record<Status, number> = { fail: 0, warn: 1, pass: 2 };
-  const items = (report?.checks ?? []).filter((c) => !cat || c.category === cat).sort((a, b) => order[a.status] - order[b.status] || b.weight - a.weight);
-  const bad = items.filter((c) => c.status !== "pass"), good = items.filter((c) => c.status === "pass");
+    if (!report) return setBar(false);
+    const seen = { rep: false, fix: false };
+    const io = new IntersectionObserver((es) => { for (const e of es) seen[(e.target as HTMLElement).dataset.part as "rep" | "fix"] = e.isIntersecting; setBar(seen.rep && !seen.fix); }, { rootMargin: "0px 0px -25% 0px" });
+    rep.current!.querySelectorAll("[data-part]").forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [report]);
 
-  const Row = ({ c, open }: { c: Item; open?: boolean }) => (
-    <details className="issue" open={open}>
-      <summary><Icon s={c.status} />{c.title}<small>{c.status === "pass" ? CATEGORIES.find((x) => x.id === c.category)!.name : IMPACT[c.weight]}</small><span className="bars" aria-hidden="true"><b /><b /><b /></span></summary>
-      <dl className="in-b"><div><dt>What we found</dt><dd>{c.evidence}</dd></div>{c.why && <div><dt>Why it matters</dt><dd>{c.why}</dd></div>}{c.status !== "pass" && c.fix && <div><dt>How to fix it</dt><dd>{c.fix}</dd></div>}{c.status !== "pass" && c.code && <Code text={c.code} />}</dl>
-    </details>
-  );
+  const passed = report?.checks.filter((c) => c.status === "pass") ?? [];
+  const goal = report ? rate(report.checks, picks).score : 0, chosen = report?.checks.filter((c) => picks.has(c.id)) ?? [];
+  const many = `${picks.size} ${picks.size === 1 ? "fix" : "fixes"}`;
+  // While it reads and after, the seven bars stand at this website's scores.
+  const bars = CATEGORIES.map((c, i) => {
+    const n = live(c.id) ?? 0;
+    return <span key={c.id} data-on={n > 0} style={{ left: `${BAND_X[i]}%`, width: `${BAND_W[i]}%`, "--h": Math.max(0.02, n) } as CSSProperties}><b />{report && <em>{Math.round(n * 100)}</em>}</span>;
+  });
 
   return (
     <section className="audit" id="audit" ref={root}>
       <div className="scan copper" data-tone="copper" data-phase={phase}>
-        <div className="ab" aria-hidden="true">{CATEGORIES.map((c, i) => <b key={c.id} data-on={phase === "idle" ? i === ask : live(c.id)! > 0} style={{ left: `${(MARK_X[i] / MARK) * 100}%`, width: `${(MARK_W[i] / MARK) * 100}%`, "--h": phase === "idle" ? (i === ask ? 1 : 0.34 + i * 0.07) : Math.max(0.02, live(c.id) ?? 0) } as CSSProperties} />)}</div>
+        {phase !== "idle" && <div className="ab" role="group" aria-label="The seven parts of the audit">{bars}</div>}
         <div className="hd">
           {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2></>
             : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
-            : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run about 30 checks and show you the results here. Free, no email needed.</p></>}
+            : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you what to fix. Free, no email needed.</p></>}
         </div>
         <div className="ft">
-          {phase === "idle" && <p className="asks" aria-hidden="true">{CATEGORIES.map((c, i) => <span key={c.id} data-on={i === ask}><b>{c.name}</b>{c.asks}</span>)}</p>}
-          <AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert">{err}</p>}
+          {phase === "run" && <ul className="feed" aria-hidden="true">{log.slice(-7).map((l) => <li key={l.text}><Icon s={l.status} /><span>{l.text}<small>{l.evidence}</small></span></li>)}</ul>}
+          {report ? <div className="acts"><a className="btn" href="#fixes"><Slats />See what to fix</a><button className="tlink" onClick={() => { setReport(null); setPhase("idle"); setAi(null); }}>Test another website</button></div>
+            : phase === "idle" && <AuditBar onRun={run} value={url} />}{err && <p className="err" role="alert">{err}</p>}
         </div>
+        {phase === "idle" && <Keys />}
       </div>
-      {(phase === "run" || report) && <div className="sec out" data-tone="light"><div className="wrap">
-        <div className={`meter${phase === "run" ? " run" : ""}`} role="group" aria-label="Scores by category">
-          {CATEGORIES.map((c, n) => {
-            const v = live(c.id), style = { "--f": BARS[n] + 4, "--n": n, "--v": v === null ? 0.17 + n * 0.05 : Math.max(0.03, v) } as CSSProperties;
-            const inner = <><span className="fill" /><span className="ask1">{c.asks}</span><span className="lab">{report && <em><Count to={Math.round(v! * 100)} /></em>}{c.name}</span></>;
-            const s = v === null ? "mid" : v < 0.22 ? "low" : v > 0.78 ? "high" : "mid";
-            return report
-              ? <button key={c.id} className="m" data-s={s} style={style} aria-pressed={cat === c.id} aria-label={`${c.name}: ${Math.round(v! * 100)} out of 100. Show only these checks`} onClick={() => setCat(cat === c.id ? null : c.id)}>{inner}</button>
-              : <div key={c.id} className="m" data-s={s} style={style}>{inner}</div>;
-          })}
-        </div>
 
-        {phase === "run" && <div className="log"><p className="now">{step}</p><ul aria-hidden="true">{log.slice(-10).map((l) => <li key={l.text}><Icon s={l.status} />{l.text}</li>)}</ul></div>}
-
-        {report && (
-          <div className="rep" ref={rep}>
-            <div className="verdict">
-              <div>{ai && <p>{ai.verdict}</p>}
-                <p className="small">Score out of 100, from {report.checks.filter((c) => c.weight).length} scored checks across {report.facts.pagesRead.length} {report.facts.pagesRead.length === 1 ? "page" : "pages"}.</p>
-                <ul className="bots" aria-label="Crawler access">{report.facts.bots.map((b) => <li key={b.name} title={b.owner}>{b.allowed ? <Check className="ok" size={14} weight="bold" aria-hidden="true" /> : <X className="bad" size={14} weight="bold" aria-hidden="true" />}{b.name}<span className="vh">{b.allowed ? " allowed" : " blocked"}</span></li>)}</ul></div>
-            </div>
-
-            {aiState === "busy" && <div className="think" role="status"><Glyph kind="wave" live /><div><strong>Our AI strategist is reading your pages.</strong><br />This usually takes under a minute. Your measured results are below.</div></div>}
-            {aiState === "failed" && <p className="note" role="status" style={{ marginTop: 32 }}>The AI strategy section could not be written this time. Your measured results below are complete.</p>}
-
+      {report && <div className="rep" ref={rep}>
+        <div data-part="rep">
+          <FixFirst report={report} picks={picks} onPicks={setPicks} />
+          <TechRecord report={report} />
+          {(aiState === "busy" || ai) && <div className="sec out" data-tone="light"><div className="wrap">
+            {aiState === "busy" && <div className="think" role="status"><Glyph kind="wave" live /><div><strong>Our AI strategist is reading your pages.</strong><br />This usually takes under a minute. Your measured results are above.</div></div>}
             {ai && (
               <div className="ai">
+                <p className="verd">{ai.verdict}</p>
                 <div className="mview" data-in=""><h3>What an AI engine can say about you today</h3><blockquote>{ai.machineView}</blockquote>
                   {!!ai.missingFacts.length && <><p>What it cannot find out</p><ul>{ai.missingFacts.map((m) => <li key={m}><X size={14} weight="bold" aria-hidden="true" />{m}</li>)}</ul></>}</div>
                 <div><h3>What to do first</h3><ol className="pri">{ai.priorities.map((p) => <li key={p.title}><strong className="h3">{p.title}</strong><div><p>{p.why}</p><p>{p.how}</p></div><span className="small">{p.effort} effort</span></li>)}</ol></div>
@@ -170,18 +159,25 @@ export function Audit() {
                 {ai.schema && <div><h3>Structured data to paste in</h3><p className="note" style={{ margin: "0 0 16px" }}>Drafted by AI from your own pages. Check every fact before you publish it.</p><Code text={`<script type="application/ld+json">\n${ai.schema}\n</script>`} /></div>}
               </div>
             )}
-
-            <div className="tools"><h3 className="h3">{cat ? CATEGORIES.find((c) => c.id === cat)!.name : "Every check"}{cat && <button className="tlink" style={{ marginLeft: 20, fontSize: 15 }} onClick={() => setCat(null)}>Show all</button>}</h3>
-              <button className="btn line" onClick={() => print()}><Slats /><Printer size={18} weight="bold" aria-hidden="true" />Save as PDF</button></div>
-            {bad.map((c, i) => <Row key={c.id} c={c} open={i === 0} />)}{good.length > 0 && (cat ? good.map((c) => <Row key={c.id} c={c} />) : <details className="passed"><summary><b>{good.length}</b> {good.length === 1 ? "check" : "checks"} passed<Plus size={22} weight="bold" aria-hidden="true" /></summary>{good.map((c) => <Row key={c.id} c={c} />)}</details>)}
-
-            <div className="split lead-in" style={{ marginTop: "clamp(64px,8vw,120px)" }}>
-              <div><h3 className="h2">Want this fixed?</h3><p className="lead">Send us the audit. We will reply with what we would do first, and what it would cost.</p></div>
-              <LeadForm website={report.facts.finalUrl} score={report.score} />
-            </div>
+          </div></div>}
+          <div className="sec out pas" data-tone="light"><div className="wrap">
+            {aiState === "failed" && <p className="note" role="status">The AI strategy section could not be written this time. Your measured results are complete.</p>}
+            <details className="passed"><summary><b>{passed.length}</b> {passed.length === 1 ? "test" : "tests"} passed<Plus size={22} weight="bold" aria-hidden="true" /></summary>
+              <ul className="pl">{passed.map((c) => <li key={c.id}><Icon s="pass" /><div><strong>{c.title}</strong><span>{c.evidence}</span></div></li>)}</ul></details>
+            <div className="tools"><button className="btn line" onClick={() => { document.querySelectorAll<HTMLDetailsElement>(".rep details").forEach((d) => (d.open = true)); setTimeout(print, 60); }}><Slats /><Printer size={18} weight="bold" aria-hidden="true" />Save as PDF</button></div>
+          </div></div>
+        </div>
+        <div className="sec copper cta" id="fix" data-tone="copper" data-part="fix"><div className="wrap two2">
+          <div>
+            <h3 className="h2">Want us to fix this?</h3>
+            {picks.size > 0 && <p className="jump" aria-label={`Score today ${report.score}, after ${many}: ${goal}`}><span>{report.score}</span><i style={{ "--v": goal / 100 } as CSSProperties} aria-hidden="true" /><strong>{goal}</strong></p>}
+            <p className="lead">{picks.size ? `Your score today, and after the ${many} you picked. Send us the audit. We reply with a plan and a price.` : "Send us the audit. We reply with what we would do first, and what it costs."}</p>
+            {chosen.length > 0 && <ul className="want" aria-label="Problems you picked">{chosen.slice(0, 6).map((c) => <li key={c.id}><Minus size={18} weight="bold" aria-hidden="true" />{c.title}</li>)}{chosen.length > 6 && <li>and {chosen.length - 6} more</li>}</ul>}
           </div>
-        )}
-      </div></div>}
+          <LeadForm website={report.facts.finalUrl} score={report.score} fixes={chosen.map((c) => c.title)} label="Get my plan and price" />
+        </div></div>
+        <div className="nudge copper" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />Have us fix it</a></div>
+      </div>}
     </section>
   );
 }

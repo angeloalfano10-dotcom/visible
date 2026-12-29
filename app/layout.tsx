@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Google_Sans, JetBrains_Mono, Plus_Jakarta_Sans, Roboto } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Curtain } from "@/components/Curtain";
@@ -7,9 +7,14 @@ import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./home.css";
+import "./motion.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--sans", display: "swap" });
 const mono = JetBrains_Mono({ subsets: ["latin"], weight: "500", variable: "--mono", display: "swap", preload: false });
+/** Only for the search page the opening rebuilds. */
+const goo = Google_Sans({ subsets: ["latin"], variable: "--goo", display: "swap", adjustFontFallback: false });
+const rob = Roboto({ subsets: ["latin"], variable: "--rob", display: "swap", preload: false });
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -24,7 +29,7 @@ export const viewport: Viewport = { themeColor: "#F5F4F0" };
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${sans.variable} ${mono.variable} ${goo.variable} ${rob.variable}`} suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>

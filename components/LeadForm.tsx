@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { Glyph, Slats } from "./ui";
 
-export function LeadForm({ website, score }: { website?: string; score?: number }) {
+export function LeadForm({ website, score, fixes, label = "Send message" }: { website?: string; score?: number; fixes?: string[]; label?: string }) {
   const [state, set] = useState<"idle" | "busy" | "sent">("idle");
   const [err, setErr] = useState<{ message: string; field?: string } | null>(null);
   const ref = useRef<HTMLFormElement>(null);
@@ -12,7 +12,7 @@ export function LeadForm({ website, score }: { website?: string; score?: number 
     e.preventDefault();
     set("busy"); setErr(null);
     try {
-      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(new FormData(ref.current!)), score }) });
+      const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(new FormData(ref.current!)), score, fixes }) });
       const j = await r.json();
       if (!r.ok) { set("idle"); setErr(j); if (j.field) (ref.current!.elements.namedItem(j.field) as HTMLElement)?.focus(); return; }
       set("sent");
@@ -23,13 +23,13 @@ export function LeadForm({ website, score }: { website?: string; score?: number 
   return (
     <form className="form" ref={ref} onSubmit={send} noValidate>
       <div className="two">
-        <label className="fld">Name<input name="name" autoComplete="name" required aria-invalid={err?.field === "name"} />{bad("name")}</label>
-        <label className="fld">Work email<input name="email" type="email" autoComplete="email" required aria-invalid={err?.field === "email"} />{bad("email")}</label>
+        <label className="fld">Name<input name="name" autoComplete="name" placeholder=" " required aria-invalid={err?.field === "name"} />{bad("name")}</label>
+        <label className="fld">Work email<input name="email" type="email" autoComplete="email" placeholder=" " required aria-invalid={err?.field === "email"} />{bad("email")}</label>
       </div>
-      {website ? <input type="hidden" name="website" value={website} /> : <label className="fld">Website<input name="website" inputMode="url" autoComplete="url" autoCapitalize="none" /></label>}
-      <label className="fld">What should search bring you?<textarea name="message" placeholder="For example: more direct bookings from Germany" /></label>
+      {website ? <input type="hidden" name="website" value={website} /> : <label className="fld">Website<input name="website" inputMode="url" autoComplete="url" autoCapitalize="none" placeholder=" " /></label>}
+      <label className="fld">{website ? "Anything we should know?" : "What should search bring you?"}<textarea name="message" placeholder="For example: more direct bookings from Germany" /></label>
       <input name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden="true" className="vh" />
-      <div><button className="btn mag" disabled={state === "busy"}><Slats />{state === "busy" ? "Sending" : "Send message"}<PaperPlaneTilt size={18} weight="bold" aria-hidden="true" /></button></div>
+      <div><button className="btn mag" disabled={state === "busy"}><Slats />{state === "busy" ? "Sending" : label}<PaperPlaneTilt size={18} weight="bold" aria-hidden="true" /></button></div>
       {err && !err.field && <p className="fld" role="alert"><span className="e">{err.message}</span></p>}
       <p className="small">We use your details to reply to you, and for nothing else. <Link href="/privacy">Privacy</Link></p>
     </form>

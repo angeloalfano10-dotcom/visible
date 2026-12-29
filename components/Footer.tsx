@@ -16,11 +16,11 @@ export function Footer() {
       <div className="wrap cols">
         <div><Logo /><p className="small" style={{ marginTop: 18, maxWidth: "34ch" }}>{site.tagline}</p>
           <address className="small" style={{ fontStyle: "normal", marginTop: 14 }}>{site.street && <>{site.street}<br /></>}{[site.postcode, site.city].filter(Boolean).join(" ")}, {site.country}{site.email && <><br /><a href={`mailto:${site.email}`}>{site.email}</a></>}{site.phone && <><br /><a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a></>}</address></div>
-        <nav aria-label="Services"><h2>Services</h2><ul>{services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`}>{s.name}</Link></li>)}</ul></nav>
-        <nav aria-label="Industries"><h2>Industries</h2><ul>{sectors.map((s) => <li key={s.slug}><Link href={`/industries/${s.slug}`}>{s.name}</Link></li>)}</ul></nav>
+        <nav aria-label="Services"><h2>Services</h2><ul>{services.map((s) => <li key={s.slug}><Link href={`/services/${s.slug}`}><span className="ro"><span>{s.name}</span></span></Link></li>)}</ul></nav>
+        <nav aria-label="Industries"><h2>Industries</h2><ul>{sectors.map((s) => <li key={s.slug}><Link href={`/industries/${s.slug}`}><span className="ro"><span>{s.name}</span></span></Link></li>)}</ul></nav>
         <nav aria-label="Guides"><h2>Guides</h2><ul>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.h1.replace(/: .*/, "")}</Link></li>)}<li><Link href="/privacy">Privacy</Link></li></ul></nav>
       </div>
-      <div className="giant" aria-hidden="true" onPointerMove={play} onPointerLeave={rest}><span className="keys" ref={keys}>{cols}</span>Visible</div>
+      <div className="giant" data-in="" aria-hidden="true" onPointerMove={play} onPointerLeave={rest}><span className="keys" ref={keys}>{cols}</span><span className="ltr">{[..."Visible"].map((c, i) => <b key={i} style={{ "--i": i } as React.CSSProperties}>{c}</b>)}</span></div>
     </footer>
   );
 }

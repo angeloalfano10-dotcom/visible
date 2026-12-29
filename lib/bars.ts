@@ -1,5 +1,8 @@
 /** The brand's bar progression, straight from the identity kit. */
 export const BARS = [1, 1.7, 2.5, 3.4, 4.5, 5.8, 7.1];
+/** The same progression closed up edge to edge: where each band starts and how wide it is, in percent. */
+const SUM = BARS.reduce((a, b) => a + b);
+export const BAND_W = BARS.map((b) => (b / SUM) * 100), BAND_X = BARS.map((_, i) => (BARS.slice(0, i).reduce((a, b) => a + b, 0) / SUM) * 100);
 /** The logo itself: where each bar starts and how wide it is, in a mark 60.5 wide. */
 export const MARK_X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], MARK_W = [1.2, 2, 3, 4.2, 5.5, 7, 8.5], MARK = 60.5;
 

@@ -25,6 +25,7 @@ export function Glyph({ kind, live }: { kind: string; live?: boolean }) {
   return <div className={`gl${live ? " live" : ""}`} aria-hidden="true">{Array.from({ length: GLYPH_N }, (_, n) => <b key={n} className={n === GLYPH_N - 1 ? "c" : undefined} style={v({ "--h": glyph(kind, n), "--n": n, "--f": BARS[n] })} />)}</div>;
 }
 const X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], W = [1.2, 2, 3, 4.2, 5.5, 7, 8.5];
+export const Mark = () => <svg viewBox="0 0 60.5 36" className="mk" aria-hidden="true">{X.map((x, n) => <rect key={n} x={x} width={W[n]} height="36" />)}</svg>;
 export function Logo() {
   return <Link href="/" className="logo" aria-label="Visible, home"><svg viewBox="0 0 60.5 36" aria-hidden="true">{X.map((x, n) => <rect key={n} x={x} width={W[n]} height="36" style={v({ "--n": n })} />)}</svg>Visible</Link>;
 }
@@ -32,5 +33,5 @@ export function Btn({ href, children }: { href: string; children: ReactNode }) {
   return <Link href={href} className="btn"><Slats />{children}</Link>;
 }
 export function Faqs({ items }: { items: { q: string; a: string }[] }) {
-  return <div>{items.map((f) => <details className="q" key={f.q}><summary><h3 style={{ font: "inherit", letterSpacing: "inherit" }}>{f.q}</h3><Plus size={22} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>;
+  return <div>{items.map((f, i) => <details className="q" key={f.q} open={!i}><summary><h3 style={{ font: "inherit", letterSpacing: "inherit" }}>{f.q}</h3><Plus size={22} aria-hidden="true" /></summary><p>{f.a}</p></details>)}</div>;
 }

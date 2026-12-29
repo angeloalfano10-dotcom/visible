@@ -10,7 +10,8 @@ export async function POST(req: Request) {
   if (field(b.company_fax, 50)) return Response.json({ ok: true });
   const lead = {
     name: field(b.name, 120), email: field(b.email, 200), website: field(b.website, 300),
-    message: field(b.message, 3000), score: typeof b.score === "number" ? b.score : null, at: new Date().toISOString(),
+    message: field(b.message, 3000), score: typeof b.score === "number" ? b.score : null,
+    fixes: Array.isArray(b.fixes) ? b.fixes.slice(0, 45).map((f) => field(f, 160)).filter(Boolean) : [], at: new Date().toISOString(),
   };
   if (!lead.name) return Response.json({ message: "Add your name.", field: "name" }, { status: 400 });
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(lead.email)) return Response.json({ message: "Enter an email we can reply to.", field: "email" }, { status: 400 });

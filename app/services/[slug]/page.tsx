@@ -1,15 +1,14 @@
-import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { Check } from "@phosphor-icons/react/dist/ssr/Check";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EndAudit, Inner, PageHead } from "@/components/Inner";
 import { JsonLd } from "@/components/JsonLd";
+import { Lit, Pair, Six, Tiles } from "@/components/Tiles";
 import { Faqs, Weight } from "@/components/ui";
 import { bySlug, guides, sectors, services } from "@/lib/content";
 import { abs, breadcrumb, faqPage, orgRef, organization, webpage, website } from "@/lib/schema";
 
 type P = { params: Promise<{ slug: string }> };
+
 export const dynamicParams = false;
 export const generateStaticParams = () => services.map(({ slug }) => ({ slug }));
 export async function generateMetadata({ params }: P): Promise<Metadata> {
@@ -19,24 +18,21 @@ export async function generateMetadata({ params }: P): Promise<Metadata> {
 export default async function Page({ params }: P) {
   const s = bySlug(services, (await params).slug);
   if (!s) notFound();
-  const n = services.indexOf(s);
   const path = `/services/${s.slug}`, trail: [string, string][] = [["Home", "/"], ["Services", "/services"], [s.name, path]];
   const inSectors = sectors.filter((x) => x.services.includes(s.slug)), reading = guides.filter((g) => g.links.includes(s.slug));
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage(path, s.title, s.description), breadcrumb(path, trail), faqPage(path, s.faqs), { "@type": "Service", "@id": `${abs(path)}#service`, name: s.name, serviceType: s.name, description: s.answer, url: abs(path), provider: orgRef, areaServed: { "@type": "Country", name: "Cyprus" }, mainEntityOfPage: { "@id": `${abs(path)}#webpage` } }]} />
-      <Inner><PageHead fig={n} trail={trail} h1={s.h1} answer={s.answer} />
-      <section className="sec pg" ><div className="wrap"><h2 className="h2"><Weight>What the work includes</Weight></h2><ul className="tiles">{s.work.map((w) => <li key={w.t} data-in=""><h3 className="h3">{w.t}</h3><p>{w.d}</p></li>)}</ul></div></section>
-      <section className="sec pg" ><div className="wrap split">
-        <div><h2 className="h3">Signs you need it</h2><ul className="chk">{s.signs.map((x) => <li key={x}><ArrowRight size={18} weight="bold" aria-hidden="true" />{x}</li>)}</ul></div>
-        <div><h2 className="h3">What you receive</h2><ul className="chk">{s.get.map((x) => <li key={x}><Check size={18} weight="bold" aria-hidden="true" />{x}</li>)}</ul></div>
-      </div></section>
-      <section className="sec pg faq" ><div className="wrap grid"><h2 className="h2 stick"><Weight>Common questions</Weight></h2><Faqs items={s.faqs} /></div></section>
-      <section className="sec pg" ><div className="wrap"><h2 className="h2" style={{ marginBottom: 36 }}><Weight>Related</Weight></h2><ul className="idx">
-        {s.related.map((r) => bySlug(services, r)!).map((r) => <li key={r.slug}><Link href={`/services/${r.slug}`}><h3>{r.name}</h3><p>{r.line}</p><ArrowRight size={22} aria-hidden="true" /></Link></li>)}
-        {inSectors.slice(0, 2).map((r) => <li key={r.slug}><Link href={`/industries/${r.slug}`}><h3>{r.name}</h3><p>{r.short}</p><ArrowRight size={22} aria-hidden="true" /></Link></li>)}
-        {reading.slice(0, 2).map((r) => <li key={r.slug}><Link href={`/guides/${r.slug}`}><h3>{r.h1}</h3><p>{r.description}</p><ArrowRight size={22} aria-hidden="true" /></Link></li>)}
-      </ul></div></section>
+      <Inner><PageHead kind={s.slug} trail={trail} h1={s.h1} answer={s.line} />
+      <Lit>{s.answer}</Lit>
+      <section className="work"><h2><Weight>What we do for you</Weight></h2><Six items={s.work} /></section>
+      <Pair signs={s.signs} get={s.get} />
+      <section className="faqs plain"><h2 className="h2"><Weight>Questions</Weight></h2><Faqs items={s.faqs} /></section>
+      <section className="work"><h2><Weight>Goes well with</Weight></h2><Tiles items={[
+        ...s.related.map((r) => bySlug(services, r)!).map((r) => ({ href: `/services/${r.slug}`, title: r.name, line: r.line, kind: r.slug })),
+        ...inSectors.slice(0, 1).map((r) => ({ href: `/industries/${r.slug}`, title: r.name, line: r.short, asks: r.asks })),
+        ...reading.slice(0, 1).map((r) => ({ href: `/guides/${r.slug}`, title: r.h1, kind: r.slug })),
+      ].slice(0, 3)} /></section>
       <EndAudit />
     </Inner></>
   );

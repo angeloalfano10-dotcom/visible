@@ -1,12 +1,13 @@
 export const CATEGORIES = [
-  { id: "access", name: "Access", asks: "Can search and AI crawlers get in?" },
-  { id: "indexing", name: "Indexing", asks: "Is it clear which page to rank?" },
-  { id: "content", name: "Content", asks: "Is there enough to quote?" },
-  { id: "structure", name: "Structure", asks: "Can a machine parse it?" },
-  { id: "answers", name: "AI answers", asks: "Would an AI engine cite it?" },
-  { id: "trust", name: "Trust", asks: "Is the business verifiable?" },
-  { id: "speed", name: "Speed", asks: "Does it respond quickly?" },
+  { id: "access", name: "Access", asks: "Can search and AI crawlers get in?", tests: ["robots.txt rules for 8 crawlers", "Live test at the server door", "Noindex tags and headers", "Text without JavaScript", "Snippet limits", "Redirect chains"] },
+  { id: "indexing", name: "Indexing", asks: "Is it clear which page to rank?", tests: ["Title", "Meta description", "Canonical address", "XML sitemap", "Language", "Language versions", "Repeated titles", "Missing pages", "One main address"] },
+  { id: "content", name: "Content", asks: "Is there enough to quote?", tests: ["Main heading", "Depth of text", "Subheadings", "Heading order", "Image descriptions", "Links into the site", "Broken links"] },
+  { id: "structure", name: "Structure", asks: "Can a machine parse it?", tests: ["Business schema", "Schema completeness", "Schema errors", "Share previews", "Page landmarks"] },
+  { id: "answers", name: "AI answers", asks: "Would an AI engine cite it?", tests: ["Buyer questions", "Checkable figures", "Quotable passages", "Dates", "llms.txt"] },
+  { id: "trust", name: "Trust", asks: "Is the business verifiable?", tests: ["HTTPS", "Strict transport security", "Contact details", "Linked profiles", "About page"] },
+  { id: "speed", name: "Speed", asks: "Does it respond quickly?", tests: ["Server response", "HTML weight", "Blocking scripts", "Compression", "Caching", "Phone setup", "Image sizes", "Page complexity"] },
 ] as const;
+export const TESTS = CATEGORIES.reduce((n, c) => n + c.tests.length, 0);
 export type CategoryId = (typeof CATEGORIES)[number]["id"];
 export type Status = "pass" | "warn" | "fail";
 
@@ -37,7 +38,19 @@ export type Facts = {
   ttfb: number;
   htmlKb: number;
   pagesRead: { url: string; title: string; words: number }[];
-  bots: { name: string; owner: string; allowed: boolean }[];
+  bots: { name: string; owner: string; allowed: boolean; /** What the server answered when the visitor carried this name. Null: not tested. */ http: number | null }[];
+};
+
+/** The raw evidence behind the checks, shown as the technical record. */
+export type Tech = {
+  response: { label: string; value: string; note?: string }[];
+  hops: string[];
+  outline: { level: number; text: string }[];
+  passages: { text: string; words: number; page: string; why: string[] }[];
+  entity: { label: string; value: string; source: "schema" | "text" | "" }[];
+  pages: { path: string; status: number; title: number; description: number; words: number; h1: number; schema: number; ttfb: number }[];
+  broken: { path: string; status: number }[];
+  linksTested: number;
 };
 
 export type AiReport = {
@@ -52,6 +65,7 @@ export type AiReport = {
 };
 
 export type Report = {
+  tech: Tech;
   facts: Facts;
   checks: Check[];
   score: number;
@@ -60,7 +74,7 @@ export type Report = {
 
 export type AuditEvent =
   | { type: "step"; text: string }
-  | { type: "found"; text: string; status: Status; category: CategoryId }
+  | { type: "found"; text: string; status: Status; category: CategoryId; evidence: string }
   | { type: "report"; report: Report }
   | { type: "ai-start" }
   | { type: "ai"; ai: AiReport }
