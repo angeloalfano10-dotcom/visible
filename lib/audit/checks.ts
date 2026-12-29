@@ -23,6 +23,21 @@ export function readJsonLd(raw: string): unknown {
   const text = raw.replace(/^\s*(?:\/\*\s*)?<!\[CDATA\[(?:\s*\*\/)?|(?:\/\*\s*)?\]\]>(?:\s*\*\/)?\s*$|^\s*<!--|-->\s*$/g, "").replace(/[\u0000-\u001f]+/g, " ").trim().replace(/;$/, "");
   return text ? JSON.parse(text) : null;
 }
+/** "+357) 25 324 215", "wa.me/0035796..." and "25-324215" all become one dialable number. Anything unclear becomes nothing. */
+export function tidyPhone(raw: string) {
+  let n = raw.replace(/^https?:\/\/(?:wa\.me\/|api\.whatsapp\.com\/send\/?)/i, "+").replace(/(?!^\+)[^\d]/g, "").replace(/^\+?00/, "+");
+  if (/^[29]\d{7}$/.test(n)) n = `+357${n}`;
+  if (/^357\d{8}$/.test(n)) n = `+${n}`;
+  if (/123456|(\d)\1{6}/.test(n)) return "";
+  return /^\+357/.test(n) ? (/^\+357[279]\d{7}$/.test(n) ? `+357 ${n.slice(4, 6)} ${n.slice(6)}` : "") : /^\+[1-9]\d{8,13}$/.test(n) ? n : "";
+}
+/** Of everything the site calls itself, the shortest that shares a real part of its web address. */
+export function businessName(host: string, names: string[]) {
+  const flat = (t: string) => t.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, ""), label = flat(host.replace(/^www\./, "").split(".")[0]);
+  const shared = (n: string) => { const t = flat(n); let best = 0; for (let i = 0; i < label.length; i++) for (let j = i + best + 1; j <= label.length && t.includes(label.slice(i, j)); j++) best = j - i; return best; };
+  const fit = [...new Set(names.map((n) => n.trim()))].filter((n) => n && n.length <= 48 && !/^[#@]|\.[a-z]{2,4}$|^(home|about|meet|contact)\b|^(hotel|cyprus|law|law firm|car rental|clinic|villas?|properties|real estate|limassol|paphos|nicosia|larnaca|windows|dentists?)$/i.test(n) && !/\b(best|award|book|buy|rent|find|cheap|welcome)\b/i.test(n.replace(/rent[- ]a[- ]car/i, "")) && shared(n) >= Math.min(5, label.length));
+  return fit.sort((a, b) => shared(b) - shared(a) || a.length - b.length)[0] ?? "";
+}
 const PLACE = /limassol|lemesos|λεμεσ|лимас|nicosia|λευκωσ|никоси|larnaca|larnaka|λάρνακ|ларнак|paphos|pafos|πάφο|пафос|ayia napa|protaras|paralimni|cyprus|κύπρο|кипр/i;
 const SOCIAL = /^https?:\/\/(?:[\w-]+\.)?(?:facebook|instagram|linkedin|youtube|tiktok|x|twitter|tripadvisor|pinterest)\.[a-z.]+\/(?!sharer|share|intent|dialog|home\?|p\/|watch|embed|plugins|tr\?|hashtag)[^?#]{2,}|^https?:\/\/(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.page|(?:www\.)?google\.[a-z.]+\/maps)\/?[^#]{3,}/i;
 /** Pages a firewall or a parked domain sends in place of the real site. Judging one of these would be judging the wrong page. */
@@ -341,10 +356,11 @@ export async function runAudit(start: URL, emit: (e: AuditEvent) => void): Promi
   add({ id: "broken", category: "content", weight: statuses.length ? 2 : 0, status: rate(!broken.length, broken.length === 1), title: broken.length ? `${plural(broken.length, "link leads", "links lead")} to an error` : "No dead links among those we tested",
     evidence: broken.length ? broken.slice(0, 5).map((b) => `${b.path} (HTTP ${b.status})`).join(", ") + "." : `${plural(statuses.length, "internal link")} opened from this page.`, why: "We opened each one twice. A dead link ends the visit, for a buyer and for a crawler.", fix: "Point each one at a live page, or redirect the old address." });
   // Filled in with what the site itself says, so it can be pasted after a quick read.
-  const socials = [...new Set(pages.flatMap((p) => p.socials))].slice(0, 6), phone = pages.map((p) => p.phone).find(Boolean) ?? "", email = pages.map((p) => p.email).find((e) => e && e !== "protected") ?? "";
-  const siteName = attr('meta[property="og:site_name"]') || page.title.split(/\s[|\-\u2013\u2014:]\s/).sort((a, b) => a.length - b.length)[0]?.slice(0, 60) || final.host;
-  const town = ["Limassol", "Nicosia", "Larnaca", "Paphos", "Ayia Napa", "Protaras", "Paralimni"].map((t) => ({ t, n: pages.reduce((n, p) => n + p.text.split(t).length - 1, 0) })).sort((a, b) => b.n - a.n)[0];
-  const card = { name: siteName, url: `${origin}/`, ...(attr('meta[property="og:image"]') ? { image: attr('meta[property="og:image"]') } : {}), ...(phone ? { telephone: phone } : {}), ...(email ? { email } : {}), address: { "@type": "PostalAddress", streetAddress: "ADD YOUR STREET", addressLocality: town.n ? town.t : "ADD YOUR TOWN", ...(town.n ? { addressCountry: "CY" } : {}) }, ...(socials.length ? { sameAs: socials } : {}) };
+  const perSite = new Map(pages.flatMap((p) => p.socials).map((u) => { const x = new URL(u); return [x.host.replace(/^(www|m|[a-z]{2}-[a-z]{2})\./, "").split(".")[0], x.origin + x.pathname] as const; }).reverse());
+  const socials = [...perSite.values()].reverse(), phone = pages.map((p) => tidyPhone(p.phone)).find(Boolean) ?? "", email = pages.map((p) => p.email).map((e) => e.replace(/%20/g, "").trim()).find((e) => e && e !== "protected" && !/@(?:email|example|domain|yourdomain|company|mysite|test)\./i.test(e)) ?? "";
+  const siteName = businessName(final.host, [attr('meta[property="og:site_name"]'), ...page.title.split(/\s+[|\-\u2013\u2014:/]\s+|:\s/), ...pages.flatMap((p) => p.title.split(/\s+[|\-\u2013\u2014:]\s+/))]);
+  const picture = (() => { try { return new URL(attr('meta[property="og:image"]') || "none:", final).href; } catch { return ""; } })();
+  const card = { name: siteName || "ADD YOUR BUSINESS NAME", url: `${origin}/`, ...(/^https?:/.test(picture) ? { image: picture } : {}), ...(phone ? { telephone: phone } : {}), ...(email ? { email } : {}), address: { "@type": "PostalAddress", streetAddress: "ADD YOUR STREET", addressLocality: "ADD YOUR TOWN", ...(phone.startsWith("+357") ? { addressCountry: "CY" } : {}) }, ...(socials.length ? { sameAs: socials } : {}) };
   const types = [...new Set(pages.flatMap((p) => p.schemaTypes))];
   const ORG = /Organization|LocalBusiness|Corporation|RealEstateAgent|LegalService|Hotel|Restaurant|Dentist|Physician|FinancialService|Store|ProfessionalService|MedicalBusiness|LodgingBusiness|MedicalClinic|Hospital|Pharmacy|Attorney|Notary|Resort|BedAndBreakfast|Hostel|Motel|Winery|Brewery|Bar|Cafe|Bakery|TravelAgency|AutoRental|AutoDealer|AutomotiveBusiness|InsuranceAgency|AccountingService|Bank|Contractor|ConstructionBusiness|Plumber|Electrician|HealthAndBeautyBusiness|BeautySalon|DaySpa|HealthClub|SportsActivityLocation|EntertainmentBusiness|FoodEstablishment|VacationRental|EventVenue|EmploymentAgency|Physiotherapy|VeterinaryCare|TouristAttraction/;
   const org = types.some((t) => ORG.test(t));

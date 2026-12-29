@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import http from "node:http";
 import https from "node:https";
-import { directives, readJsonLd, runAudit } from "../lib/audit/checks.ts";
+import { businessName, directives, readJsonLd, runAudit, tidyPhone } from "../lib/audit/checks.ts";
 import { decode } from "../lib/audit/fetch.ts";
 
 type Reply = { status?: number; body?: string; type?: string };
@@ -49,4 +49,11 @@ test("a short page is not blamed on JavaScript, and an app shell is", async () =
 });
 test("a security check is never audited as if it were the site", async () => {
   await assert.rejects(audit(() => ({ body: "<title>Just a moment...</title>" })), /security check/);
+});
+test("the ready-made business code never guesses", () => {
+  for (const raw of ["+357) 25 324 215", "0035725324215", "25-324215", "https://wa.me/+35725324215"]) assert.equal(tidyPhone(raw), "+357 25 324215", raw);
+  assert.equal(tidyPhone("https://api.whatsapp.com/send"), ""); assert.equal(tidyPhone("+70009991"), "");
+  assert.equal(businessName("casaoliva.cy", ["Home", "casaoliva.cy"]), "");
+  assert.equal(businessName("www.gcrentalscyprus.com", ["Rent A Car Limassol - Car Rental Cyprus", "GC Car Rentals"]), "GC Car Rentals");
+  assert.equal(businessName("viebleuvillas.com", ["Book Direct & Save 10%", "Vie Bleu Villas Protaras"]), "Vie Bleu Villas Protaras");
 });
