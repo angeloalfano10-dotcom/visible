@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useRef } from "react";
 import { guides, sectors, services } from "@/lib/content";
+import { MARK, MARK_W, MARK_X } from "@/lib/bars";
 import { site } from "@/lib/site";
-import { Logo, cols } from "./ui";
+import { Logo } from "./ui";
 
 export function Footer() {
   const keys = useRef<HTMLSpanElement>(null);
@@ -20,7 +21,7 @@ export function Footer() {
         <nav aria-label="Industries"><h2>Industries</h2><ul>{sectors.map((s) => <li key={s.slug}><Link href={`/industries/${s.slug}`}><span className="ro"><span>{s.name}</span></span></Link></li>)}</ul></nav>
         <nav aria-label="Guides"><h2>Guides</h2><ul>{guides.map((g) => <li key={g.slug}><Link href={`/guides/${g.slug}`}>{g.h1.replace(/: .*/, "")}</Link></li>)}<li><Link href="/privacy">Privacy</Link></li></ul></nav>
       </div>
-      <div className="giant" data-in="" aria-hidden="true" onPointerMove={play} onPointerLeave={rest}><span className="keys" ref={keys}>{cols}</span><span className="ltr">{[..."Visible"].map((c, i) => <b key={i} style={{ "--i": i } as React.CSSProperties}>{c}</b>)}</span></div>
+      <div className="giant" data-in="" aria-hidden="true" onPointerMove={play} onPointerLeave={rest}><span className="keys" ref={keys}>{MARK_X.map((x, n) => <b key={n} style={{ "--n": n, left: `${(x / MARK) * 100}%`, width: `${(MARK_W[n] / MARK) * 100}%` } as React.CSSProperties} />)}</span><span className="ltr">{[..."Visible"].map((c, i) => <b key={i} style={{ "--i": i } as React.CSSProperties}>{c}</b>)}</span></div>
     </footer>
   );
 }
