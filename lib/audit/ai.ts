@@ -65,8 +65,12 @@ export async function askStrategist(report: Report, pages: { url: string; title:
     method: "POST", signal,
     headers: { authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, "content-type": "application/json", "x-title": "Visible Audit" },
     body: JSON.stringify({
-      model: process.env.OPENROUTER_MODEL || "anthropic/claude-sonnet-5.6",
-      max_tokens: 7000,
+      model: process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1214",
+      // Thinking counts towards this limit, so there is room for a little of it before the answer.
+      max_tokens: 14000,
+      reasoning: { effort: "low" },
+      // Only use hosts that honour the JSON schema below.
+      provider: { require_parameters: true },
       messages: [
         { role: "system", content: SYSTEM },
         // "<" is escaped so page text cannot close the <site> tag early.
