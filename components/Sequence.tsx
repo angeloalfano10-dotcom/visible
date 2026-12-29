@@ -30,11 +30,18 @@ const ANSWER: [string, string[]][] = [
 ];
 const LINES = ["Your customers search on Google.", "We move you to the top.", "Now they ask ChatGPT too.", "We make sure it names you."];
 /** The share of the scroll that belongs to our own opening screen. The story counts from 0 where it ends, so it is below 0 before that. */
-const IN = 0.15, OPEN = [-0.15, -0.02];
+const IN = 0.15;
 /** The scroll, as shares: the search is sent and its box rises to the results, the box glides into the chat, the question is sent, the box becomes our form. */
-const GO = [0.07, 0.17], GLIDE = [0.42, 0.55], SEND = 0.62, END = [0.88, 0.96];
-/** Where each press of the guide button stops. */
-const STOPS = [0, 0.255, 0.4, 0.585, 0.82, 1];
+const GO = [0.07, 0.17], GLIDE = [0.42, 0.55], SEND = 0.62;
+/**
+ * The two hand-overs between our own screens and the story. `open` and `end` move the box, `out` is when the guide leaves, `read` is where the guide stops on the answer.
+ * On a wide screen the bars play on their own once the box is halfway. On a phone each of our screens is one solid sheet that follows the finger, over `open` and `sheet`.
+ */
+const WIDE = { open: [-0.15, -0.02], end: [0.88, 0.96], sheet: [0.88, 0.96], out: 0.91, read: 0.82 };
+const PHONE = { open: [-0.176, -0.02], end: [0.82, 0.92], sheet: [0.785, 0.97], out: 0.805, read: 0.77 };
+const small = () => matchMedia("(max-width:900px)").matches;
+/** Where each press of the guide button stops. The last one is just short of the end, so the next section never peeks in. */
+const stops = () => [0, 0.255, 0.4, 0.585, (small() ? PHONE : WIDE).read, 0.985];
 
 /** The typed part stays plain and the rest is bold, which is how Google shows a suggestion. */
 function Hint({ text, typed }: { text: string; typed: string }) {
@@ -54,45 +61,54 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
     const el = root.current!, $ = <T extends HTMLElement>(q: string) => el.querySelector<T>(q)!, all = (q: string) => [...el.querySelectorAll<HTMLElement>(q)];
     const head = document.querySelector<HTMLElement>(".head");
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.dataset.at = "3"; el.dataset.tone = "dark"; if (head) head.dataset.tone = "dark"; return; }
-    const pin = $(".pin"), app = $(".app"), box = $(".box"), first = $(".open"), scenes = all(".scene:not(.open)"), slots = [...all(".app .slot,.close .slot"), $(".open .slot")], rows = all(".hit"), list = $(".page"), found = scenes[1], chat = scenes[2], subs = all(".sub p"), rank = $(".rank"), final = $(".b2"), guide = $(".sub"), next = $(".next>span");
+    const pin = $(".pin"), app = $(".app"), box = $(".box"), first = $(".open"), scenes = all(".scene:not(.open)"), slots = [...all(".app .slot,.close .slot"), $(".open .slot")], rows = all(".hit"), list = $(".page"), found = scenes[1], chat = scenes[2], subs = all(".sub p"), rank = $(".rank"), final = $(".close"), form = $(".b2"), guide = $(".sub"), next = $(".next>span");
     type Spot = { x: number; y: number; w: number; h: number };
-    let home: Spot[] = [], raf = 0, last = 0, p = 0, at = -2, sub = -2, c = 0, timer = 0, begun = false, no = 0, row = 0, over = 0, sent = false;
-    const where = () => (clamp(-el.getBoundingClientRect().top / (el.offsetHeight - innerHeight)) - IN) / (1 - IN);
+    let home: Spot[] = [], raf = 0, last = 0, p = 0, at = -2, sub = -2, c = 0, timer = 0, begun = false, no = 0, row = 0, over = 0, sent = false, phone = small(), K = phone ? PHONE : WIDE, clear: boolean | null = null;
+    // Measured against the pinned screen, not the window: a phone's window grows when its address bar hides, and the story would jump.
+    const where = () => (clamp(-el.getBoundingClientRect().top / (el.offsetHeight - pin.offsetHeight)) - IN) / (1 - IN);
     // The customer types by themself, once the search page is there. The suggestions follow every letter.
     const key = () => { setN(++c); if (c < QUERY.length) timer = window.setTimeout(key, 55 + Math.random() * 65); };
     const paint = (force = false) => {
-      const now = p < (OPEN[0] + OPEN[1]) / 2 ? -1 : p < (GO[0] + GO[1]) / 2 ? 0 : p < (GLIDE[0] + GLIDE[1]) / 2 ? 1 : p < (END[0] + END[1]) / 2 ? 2 : 3;
+      const now = p < (K.open[0] + K.open[1]) / 2 ? -1 : p < (GO[0] + GO[1]) / 2 ? 0 : p < (GLIDE[0] + GLIDE[1]) / 2 ? 1 : p < (K.end[0] + K.end[1]) / 2 ? 2 : 3;
       if (now !== at || force) {
         at = now; const ours = at < 0 || at === 3; el.dataset.at = String(ours ? 3 : at); scenes.forEach((s, i) => { s.dataset.on = String(i === Math.max(at, 0)); s.inert = i !== at; });
         first.dataset.on = String(at < 0); first.inert = at >= 0; if (at >= 0) el.dataset.seen = "";
-        final.inert = !ours; el.dataset.tone = ours ? "dark" : "light";
-        if (head && el.getBoundingClientRect().bottom > 40) { head.dataset.away = String(!ours); head.dataset.tone = el.dataset.tone; }
+        form.inert = !ours; el.dataset.tone = ours ? "dark" : "light";
       }
-      el.toggleAttribute("data-lift", p > OPEN[0]); el.toggleAttribute("data-landed", p > -0.03);
+      // Our screens as sheets: 0 is in place, 1 is a full screen away. The screen below stays put until it is covered.
+      const up = clamp((p - K.open[0]) / (K.open[1] - K.open[0])), down = 1 - clamp((p - K.sheet[0]) / (K.sheet[1] - K.sheet[0]));
+      if (phone) { first.style.transform = `translate3d(0,${(-101 * up).toFixed(2)}%,0)`; first.style.visibility = up < 1 ? "visible" : "hidden"; final.style.transform = `translate3d(0,${(101 * down).toFixed(2)}%,0)`; final.style.visibility = down < 1 ? "visible" : "hidden"; }
+      // The words of the last screen wait until they are clear of the box they would pass behind.
+      if (phone) { final.style.setProperty("--h", clamp((0.42 - down) / 0.18).toFixed(3)); final.style.setProperty("--l", clamp((0.07 - down) / 0.07).toFixed(3)); }
+      // Our header returns once there is something dark behind it.
+      const ownTop = (at < 0 && (!phone || up < 0.04)) || (at === 3 && (!phone || down < 0.02));
+      if (ownTop !== clear || force) { clear = ownTop; if (head && el.getBoundingClientRect().bottom > 40) { head.dataset.away = String(!ownTop); head.dataset.tone = ownTop ? "dark" : "light"; } }
+      el.toggleAttribute("data-lift", p > K.open[0]); el.toggleAttribute("data-landed", p > -0.03);
       if (!begun && p > -0.04) { begun = true; timer = window.setTimeout(key, 400); }
       const go = span(p, GO[0], GO[1]); if (go > 0.1 && c < QUERY.length) { clearTimeout(timer); setN((c = QUERY.length)); }
       pin.style.setProperty("--go", go.toFixed(4)); el.toggleAttribute("data-open", at >= 0 && go < 0.3); el.toggleAttribute("data-found", go === 1);
       if (go < 1) { pin.style.setProperty("--bx", `${((home[1].x - home[0].x) * go).toFixed(1)}px`); pin.style.setProperty("--dw", `${((home[1].w - home[0].w) * go).toFixed(1)}px`); pin.style.setProperty("--by", `${((home[1].y - home[0].y) * go).toFixed(1)}px`); }
       if (sent !== p >= SEND) { sent = !sent; el.toggleAttribute("data-sent", sent); }
       // One box glides through every hand-over. Only ChatGPT's own send drops it at once, as it does there.
-      const [a, b, t] = p < 0 ? [5, 0, span(p, OPEN[0], OPEN[1])] : p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, END[0], END[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
+      const [a, b, t] = p < 0 ? [5, 0, phone ? up : span(p, K.open[0], K.open[1])] : p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, K.end[0], K.end[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
       box.style.transform = `translate3d(${m(A.x, B.x).toFixed(1)}px,${m(A.y, B.y).toFixed(1)}px,0)`; box.style.width = `${m(A.w, B.w).toFixed(1)}px`; box.style.height = `${m(A.h, B.h).toFixed(1)}px`;
       // The results fade while the box travels, and the chat builds around it.
       const on = p > GLIDE[0] && p < GLIDE[1], off = span(p, GLIDE[0] + 0.01, GLIDE[1] - 0.02), inn = span(p, GLIDE[0], GLIDE[1] - 0.03);
       const early = go > 0 && go < 1;
       found.style.opacity = on ? String(1 - off) : early ? "1" : ""; found.style.visibility = (on && off < 1) || early ? "visible" : "";
       scenes[0].style.opacity = early ? "1" : ""; scenes[0].style.visibility = early ? "visible" : "";
-      chat.style.opacity = on ? String(inn) : ""; chat.style.visibility = on && inn > 0 ? "visible" : ""; chat.style.setProperty("--in", String(inn));
+      chat.style.opacity = on ? String(inn) : at === 3 ? "1" : ""; chat.style.visibility = (on && inn > 0) || at === 3 ? "visible" : ""; chat.style.setProperty("--in", String(inn));
       // Results: the client starts fifth and passes the others one by one. The page scrolls down to find it, then follows it up.
       const q = clamp((p - 0.27) / 0.12) * 4, pass = Math.floor(q) + ease(q % 1), k = rows.length - 1;
       rows.forEach((r, i) => { const up = i === k ? -pass * row : clamp(pass - (k - 1 - i)) * row; r.style.transform = `translate3d(0,${up.toFixed(1)}px,0)`; });
       list.style.transform = `translate3d(0,${(-Math.max(0, over - pass * row) * span(p, 0.185, 0.25)).toFixed(1)}px,0)`;
       const place = 5 - Math.round(pass); if (place !== no) { const was = no; no = place; rank.textContent = `#${no}`; if (was) rank.animate([{ transform: `translateY(${place < was ? 70 : -70}%)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 320, easing: "cubic-bezier(.16,1,.3,1)" }); }
-      const line = at < 0 ? -1 : p < 0.265 ? 0 : p < 0.43 ? 1 : p < 0.66 ? 2 : p < 0.91 ? 3 : 4;
-      guide.style.setProperty("--p", clamp(p / 0.88).toFixed(4));
-      if (line !== sub) { sub = line; subs.forEach((s, i) => (s.dataset.on = i < line ? "past" : i === line ? "now" : "next")); guide.dataset.on = String(line >= 0 && line < 4); guide.inert = line < 0 || line > 3; next.textContent = line === 3 ? "Check my website" : "Next"; }
+      const line = at < 0 ? -1 : p < 0.265 ? 0 : p < 0.43 ? 1 : p < 0.66 ? 2 : p < K.out ? 3 : 4;
+      guide.style.setProperty("--p", clamp(p / K.sheet[0]).toFixed(4));
+      if (line !== sub) { sub = line; subs.forEach((s, i) => (s.dataset.on = i < line ? "past" : i === line ? "now" : "next")); guide.dataset.on = String(line >= 0 && line < 4); guide.inert = line < 0 || line > 3; if (line < 4) next.textContent = line === 3 ? "Check my website" : "Next"; }
     };
     const measure = () => {
+      phone = small(); K = phone ? PHONE : WIDE; if (!phone) for (const s of [first, final]) s.style.transform = s.style.visibility = "";
       home = slots.map((s) => { let x = 0, y = 0, o: HTMLElement | null = s; while (o && o !== pin) { x += o.offsetLeft; y += o.offsetTop; o = o.offsetParent as HTMLElement | null; } return { x, y, w: s.offsetWidth, h: s.offsetHeight }; });
       row = rows[0].offsetHeight; const end = rows[4]; let y = end.offsetHeight, o: HTMLElement | null = end; while (o && o !== app) { y += o.offsetTop; o = o.offsetParent as HTMLElement | null; }
       over = Math.max(0, y - app.offsetHeight); paint(true);
@@ -100,7 +116,7 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (t - last) / 1000), goal = where(); last = t;
-      const to = p + (goal - p) * (1 - Math.exp(-dt * 12));
+      const to = p + (goal - p) * (1 - Math.exp(-dt * (phone ? 20 : 12)));
       if (Math.abs(to - p) > 0.00003) { p = to; paint(); }
     };
     setN(0); p = where(); measure(); el.dataset.live = "";
@@ -110,7 +126,7 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
   }, []);
   /** Moves on to the next beat, for anyone who presses instead of scrolling. */
   const go = () => {
-    const el = root.current!, len = el.offsetHeight - innerHeight, p = (-el.getBoundingClientRect().top / len - IN) / (1 - IN), to = STOPS.find((s) => s > p + 0.02) ?? 1, y = el.offsetTop + (IN + to * (1 - IN)) * len;
+    const el = root.current!, len = el.offsetHeight - el.querySelector<HTMLElement>(".pin")!.offsetHeight, p = (-el.getBoundingClientRect().top / len - IN) / (1 - IN), to = stops().find((s) => s > p + 0.02) ?? 0.985, y = el.offsetTop + (IN + to * (1 - IN)) * len;
     if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.8 + (to - p) * 5, easing: (t: number) => 1 - (1 - t) ** 2 }); else scrollTo({ top: y, behavior: "smooth" });
   };
   let bit = 0;
