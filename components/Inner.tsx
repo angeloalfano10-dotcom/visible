@@ -26,5 +26,5 @@ export function PageHead({ trail, h1, answer, kind, asks, cta = true }: { trail:
   );
 }
 export function EndAudit({ children = "How visible are you?" }: { children?: string }) {
-  return <section className="scan copper" id="check" data-tone="copper" data-phase="idle"><div className="hd"><h2 className="h2"><Weight>{children}</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you your score and your three biggest fixes. Free.</p></div><div className="ft"><AuditBar /></div><Keys /></section>;
+  return <section className="scan cobalt" id="check" data-tone="cobalt" data-phase="idle"><div className="hd"><h2 className="h2"><Weight>{children}</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you your score and your three biggest fixes. Free.</p></div><div className="ft"><AuditBar /></div><Keys /></section>;
 }

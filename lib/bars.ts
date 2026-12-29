@@ -7,7 +7,7 @@ export const BAND_W = BARS.map((b) => (b / SUM) * 100), BAND_X = BARS.map((_, i)
 export const MARK_X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], MARK_W = [1.2, 2, 3, 4.2, 5.5, 7, 8.5], MARK = 60.5;
 
 type Rect = [x: number, y: number, w: number, h: number];
-/** One drawing per service, each made of the same seven bars. The last bar is the copper one: the client. Percent of the box. */
+/** One drawing per service, each made of the same seven bars. The last bar is the cobalt one: the client. Percent of the box. */
 export const FIGS: Rect[][] = [
   // A page, put back in order
   [[0, 0, 100, 7], [0, 15, 47, 45], [55, 15, 45, 7], [55, 29, 45, 7], [55, 43, 31, 7], [0, 68, 100, 7], [0, 84, 34, 16]],

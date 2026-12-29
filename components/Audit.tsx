@@ -127,7 +127,7 @@ export function Audit() {
 
   return (
     <section className="audit" id="audit" ref={root}>
-      <div className="scan copper" data-tone="copper" data-phase={phase}>
+      <div className="scan cobalt" data-tone="cobalt" data-phase={phase}>
         {phase !== "idle" && <div className="ab" role="group" aria-label="The seven parts of the audit">{bars}</div>}
         <div className="hd">
           {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2>{report.example && <p className="lead">This is an example. The company and its numbers are made up.</p>}</>
@@ -168,7 +168,7 @@ export function Audit() {
             <div className="tools"><button className="btn line" onClick={() => { document.querySelectorAll<HTMLDetailsElement>(".rep details").forEach((d) => (d.open = true)); setTimeout(print, 60); }}><Slats /><Printer size={18} weight="bold" aria-hidden="true" />Save as PDF</button></div>
           </div></div>}
         </div>
-        <div className="sec copper cta" id="fix" data-tone="copper" data-part="fix"><div className="wrap two2">
+        <div className="sec cobalt cta" id="fix" data-tone="cobalt" data-part="fix"><div className="wrap two2">
           <div>
             <h3 className="h2">{shut ? "Want the rest of this?" : "Want us to fix this?"}</h3>
             {picks.size > 0 && <p className="jump" aria-label={`Score today ${report.score}, after ${many}: ${goal}`}><span>{report.score}</span><i style={{ "--v": goal / 100 } as CSSProperties} aria-hidden="true" /><strong>{goal}</strong></p>}
@@ -179,7 +179,7 @@ export function Audit() {
           </div>
           <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label={shut ? "Email us" : "Get my plan and price"} />
         </div></div>
-        <div className="nudge copper" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />{shut ? "Get the rest" : "Have us fix it"}</a></div>
+        <div className="nudge cobalt" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />{shut ? "Get the rest" : "Have us fix it"}</a></div>
       </div>}
     </section>
   );
