@@ -1,5 +1,6 @@
 "use client";
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
+import { LockSimple } from "@phosphor-icons/react/dist/ssr/LockSimple";
 import { Copy } from "@phosphor-icons/react/dist/ssr/Copy";
 import { Minus } from "@phosphor-icons/react/dist/ssr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
@@ -7,7 +8,7 @@ import { Printer } from "@phosphor-icons/react/dist/ssr/Printer";
 import { X } from "@phosphor-icons/react/dist/ssr/X";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BAND_W, BAND_X } from "@/lib/bars";
-import { rate } from "@/lib/audit/score";
+import { rate, repairs } from "@/lib/audit/score";
 import { CATEGORIES, TESTS, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
 import { AuditBar } from "./AuditBar";
 import { FixFirst, startingPicks } from "./FixFirst";
@@ -116,7 +117,7 @@ export function Audit() {
   }, [report]);
 
   const passed = report?.checks.filter((c) => c.status === "pass") ?? [];
-  const goal = report ? rate(report.checks, picks).score : 0, chosen = report?.checks.filter((c) => picks.has(c.id)) ?? [];
+  const goal = report ? rate(report.checks, picks).score : 0, chosen = report?.checks.filter((c) => picks.has(c.id) && c.title) ?? [], shut = report?.locked ? repairs(report.checks).filter((r) => !r.c.title).length : 0;
   const many = `${picks.size} ${picks.size === 1 ? "fix" : "fixes"}`;
   // While it reads and after, the seven bars stand at this website's scores.
   const bars = CATEGORIES.map((c, i) => {
@@ -131,10 +132,10 @@ export function Audit() {
         <div className="hd">
           {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2>{report.example && <p className="lead">This is an example. The company and its numbers are made up.</p>}</>
             : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
-            : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you what to fix. Free, no email needed.</p></>}
+            : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you your score and your three biggest fixes. Free.</p></>}
         </div>
         <div className="ft">
-          {phase === "run" && <ul className="feed" aria-hidden="true">{log.slice(-7).map((l) => <li key={l.text}><Icon s={l.status} /><span>{l.text}<small>{l.evidence}</small></span></li>)}</ul>}
+          {phase === "run" && <ul className="feed" aria-hidden="true">{log.slice(-7).map((l) => <li key={log.indexOf(l)}><Icon s={l.status} /><span>{l.text}<small>{l.evidence}</small></span></li>)}</ul>}
           {report ? <div className="acts"><a className="btn" href="#fixes"><Slats />See what to fix</a><button className="tlink" onClick={() => { setReport(null); setPhase("idle"); setAi(null); }}>Test another website</button></div>
             : phase === "idle" && <AuditBar onRun={run} value={url} />}{err && <p className="err" role="alert">{err}</p>}
         </div>
@@ -144,7 +145,7 @@ export function Audit() {
       {report && <div className="rep" ref={rep}>
         <div data-part="rep">
           <FixFirst report={report} picks={picks} onPicks={setPicks} />
-          <TechRecord report={report} />
+          {!report.locked && <TechRecord report={report} />}
           {(aiState === "busy" || ai) && <div className="sec out" data-tone="light"><div className="wrap">
             {aiState === "busy" && <div className="think" role="status"><Glyph kind="wave" live /><div><strong>Our AI strategist is reading your pages.</strong><br />This usually takes under a minute. Your measured results are above.</div></div>}
             {ai && (
@@ -160,23 +161,25 @@ export function Audit() {
               </div>
             )}
           </div></div>}
-          <div className="sec out pas" data-tone="light"><div className="wrap">
+          {!report.locked && <div className="sec out pas" data-tone="light"><div className="wrap">
             {aiState === "failed" && <p className="note" role="status">The AI strategy section could not be written this time. Your measured results are complete.</p>}
             <details className="passed"><summary><b>{passed.length}</b> {passed.length === 1 ? "test" : "tests"} passed<Plus size={22} weight="bold" aria-hidden="true" /></summary>
               <ul className="pl">{passed.map((c) => <li key={c.id}><Icon s="pass" /><div><strong>{c.title}</strong><span>{c.evidence}</span></div></li>)}</ul></details>
             <div className="tools"><button className="btn line" onClick={() => { document.querySelectorAll<HTMLDetailsElement>(".rep details").forEach((d) => (d.open = true)); setTimeout(print, 60); }}><Slats /><Printer size={18} weight="bold" aria-hidden="true" />Save as PDF</button></div>
-          </div></div>
+          </div></div>}
         </div>
         <div className="sec copper cta" id="fix" data-tone="copper" data-part="fix"><div className="wrap two2">
           <div>
-            <h3 className="h2">Want us to fix this?</h3>
+            <h3 className="h2">{shut ? "Want the rest of this?" : "Want us to fix this?"}</h3>
             {picks.size > 0 && <p className="jump" aria-label={`Score today ${report.score}, after ${many}: ${goal}`}><span>{report.score}</span><i style={{ "--v": goal / 100 } as CSSProperties} aria-hidden="true" /><strong>{goal}</strong></p>}
-            <p className="lead">{picks.size ? `Your score today, and after the ${many} you picked. Send us the audit. We reply with a plan and a price.` : "Send us the audit. We reply with what we would do first, and what it costs."}</p>
-            {chosen.length > 0 && <ul className="want" aria-label="Problems you picked">{chosen.slice(0, 6).map((c) => <li key={c.id}><Minus size={18} weight="bold" aria-hidden="true" />{c.title}</li>)}{chosen.length > 6 && <li>and {chosen.length - 6} more</li>}</ul>}
+            {shut > 0 ? <><p className="lead">Email us, let&rsquo;s talk. We go through your full audit with you, and tell you what it costs to fix.</p>
+              <ul className="want" aria-label="What is in the full audit">{[`${shut} more ${shut === 1 ? "fix" : "fixes"}, with the steps for each`, "What every AI crawler meets on your website", "A check of each page we opened"].map((t) => <li key={t}><LockSimple size={18} weight="fill" aria-hidden="true" />{t}</li>)}</ul></>
+            : <><p className="lead">{picks.size ? `Your score today, and after the ${many} you picked. Send us the audit. We reply with a plan and a price.` : "Send us the audit. We reply with what we would do first, and what it costs."}</p>
+            {chosen.length > 0 && <ul className="want" aria-label="Problems you picked">{chosen.slice(0, 6).map((c) => <li key={c.id}><Minus size={18} weight="bold" aria-hidden="true" />{c.title}</li>)}{chosen.length > 6 && <li>and {chosen.length - 6} more</li>}</ul>}</>}
           </div>
-          <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label="Get my plan and price" />
+          <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label={shut ? "Email us" : "Get my plan and price"} />
         </div></div>
-        <div className="nudge copper" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />Have us fix it</a></div>
+        <div className="nudge copper" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />{shut ? "Get the rest" : "Have us fix it"}</a></div>
       </div>}
     </section>
   );

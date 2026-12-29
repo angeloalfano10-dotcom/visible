@@ -67,6 +67,8 @@ export type AiReport = {
 export type Report = {
   /** Set on the made-up report for example.com. */
   example?: true;
+  /** Most of the detail was left out on the server. Checks without a title are the hidden ones. */
+  locked?: true;
   tech: Tech;
   facts: Facts;
   checks: Check[];

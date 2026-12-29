@@ -21,3 +21,5 @@ export function gain(checks: Check[], c: Check) {
   const total = checks.filter((x) => x.category === c.category).reduce((n, x) => n + x.weight, 0);
   return total ? Math.round(((SHARE[c.category] * c.weight * (1 - VALUE[c.status])) / total) * 10) / 10 : 0;
 }
+/** Every problem that costs points, worth the most first. */
+export const repairs = (checks: Check[]) => checks.filter((c) => c.status !== "pass" && c.weight).map((c) => ({ c, worth: gain(checks, c) })).sort((a, b) => b.worth - a.worth);

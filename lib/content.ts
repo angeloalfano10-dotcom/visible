@@ -299,7 +299,7 @@ export const homeFaqs: Faq[] = [
   { q: "How long does SEO take?", a: "Technical fixes can count within weeks, once Google crawls the page again. New content and authority usually need several months. We agree on early signs to watch, so you do not have to wait in the dark." },
   { q: "Can you guarantee first place on Google?", a: "No. Google itself says no one can. We commit to the work, the evidence behind it and a monthly report that ties it to enquiries." },
   { q: "What does it cost?", a: "It depends on how many pages matter, how strong your competitors are and how much your team can do. We start with an audit and send a written scope with a fixed price before any work begins." },
-  { q: "Is the audit really free?", a: "Yes. Enter an address and read the full report on this page. You do not need an account or an email address." },
+  { q: "Is the audit really free?", a: "Yes. Enter an address to see your score and your three biggest fixes. You do not need an account or an email address. For the full report, write to us and we will go through it with you." },
   { q: "Do you work with regulated companies?", a: "Yes. For CySEC-regulated firms and other supervised sectors, your compliance team approves each page before it is published." },
 ];
 export const bySlug = <T extends { slug: string }>(xs: T[], slug: string) => xs.find((x) => x.slug === slug);

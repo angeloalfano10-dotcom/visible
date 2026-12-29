@@ -1,7 +1,28 @@
 import { appendFile, mkdir } from "node:fs/promises";
+import { after } from "next/server";
+import { askStrategist } from "@/lib/audit/ai";
+import { runAudit } from "@/lib/audit/checks";
+import { normaliseUrl } from "@/lib/audit/fetch";
+import { letter } from "@/lib/audit/letter";
+import { canMail, mail } from "@/lib/mail";
 import { allow, clientIp } from "@/lib/limit";
 
 export const runtime = "nodejs";
+export const maxDuration = 120;
+
+/** The visitor saw three fixes. This sends us the whole audit of their site, ready for the reply. */
+async function sendAudit(lead: { name: string; email: string; website: string }) {
+  try {
+    const url = normaliseUrl(lead.website);
+    if (/^(www\.)?example\.com$/.test(url.hostname)) return;
+    const { report, pages } = await runAudit(url, () => {});
+    const ai = process.env.OPENROUTER_API_KEY && allow("ai:all", Number(process.env.AUDIT_DAILY_AI_LIMIT) || 200, 86_400_000)
+      ? await askStrategist(report, pages, AbortSignal.timeout(80_000)).catch(() => undefined) : undefined;
+    await mail({ subject: `Full audit for ${lead.name}: ${report.facts.host}, ${report.score}/100`, text: letter(report, ai), replyTo: lead.email });
+  } catch (e) {
+    console.error("[lead] full audit not sent:", e instanceof Error ? e.message : e);
+  }
+}
 const field = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export async function POST(req: Request) {
@@ -22,8 +43,12 @@ export async function POST(req: Request) {
     if (hook) {
       const r = await fetch(hook, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(lead), signal: AbortSignal.timeout(10_000) });
       if (!r.ok) throw new Error(`webhook answered ${r.status}`);
+    } else if (canMail()) {
+      await mail({ subject: `New enquiry from ${lead.name}${lead.website ? `, ${lead.website}` : ""}`, replyTo: lead.email,
+        text: [`Name: ${lead.name}`, `Email: ${lead.email}`, `Website: ${lead.website || "not given"}`, lead.score !== null && `Audit score: ${lead.score}/100`, "", lead.message || "No message.", lead.fixes.length && `\nFixes they picked:\n${lead.fixes.map((f) => `- ${f}`).join("\n")}`, "\nReply to this email to answer them."].filter((x) => x !== false && x !== 0).join("\n") });
+      if (lead.website) after(() => sendAudit(lead));
     } else if (process.env.VERCEL) {
-      throw new Error("LEAD_WEBHOOK_URL is not set, so there is nowhere to send leads");
+      throw new Error("RESEND_API_KEY and LEAD_EMAIL are not set, so there is nowhere to send leads");
     } else {
       await mkdir("data", { recursive: true });
       await appendFile("data/leads.jsonl", `${JSON.stringify(lead)}\n`);

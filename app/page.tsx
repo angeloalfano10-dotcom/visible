@@ -22,7 +22,7 @@ export default function Home() {
       <JsonLd graph={[organization(), website(), webpage("/", title, description), faqPage("/", faqs), { "@type": "WebApplication", "@id": `${site.url}/#audit-tool`, name: "Visible website audit", url: `${site.url}/#audit`, applicationCategory: "BusinessApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, provider: orgRef, description: "Free audit that reads a website live and runs live technical tests on crawl access, indexing, content, structure, AI answer readiness, trust and speed." }]} />
       <Sequence form={<AuditBar />} title={<h1>Get found on Google and in ChatGPT.</h1>} lead="We improve your website and content, so customers find you first. See where you stand today, free.">
         <h2>Would they find you?</h2>
-        <p className="lead">Type your website. We test it live and show you what to fix. Free.</p>
+        <p className="lead">Type your website. We test it live and show you what to fix first. Free.</p>
       </Sequence>
       <Work />
       <Audit />

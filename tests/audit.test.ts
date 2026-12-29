@@ -49,3 +49,17 @@ test("a picked fix raises the score by what the report says it is worth", async 
   assert.equal(rate(checks, new Set(checks.map((c) => c.id))).score, 100);
   for (const c of checks) assert.ok(Math.abs(rate(checks, new Set([c.id])).score - now - gain(checks, c)) <= 1.2);
 });
+
+test("the locked report gives away three fixes and nothing else", async () => {
+  const { lock, FREE } = await import("../lib/audit/lock.ts");
+  const { readFileSync } = await import("node:fs");
+  const all = JSON.parse(readFileSync(new URL("../lib/audit/example.json", import.meta.url), "utf8"));
+  const full = all.find((e: { type: string }) => e.type === "report").report, out = all.map(lock).filter(Boolean), sent = JSON.stringify(out);
+  const open = out.find((e: { type: string }) => e.type === "report").report;
+  assert.equal(open.score, full.score);
+  const bad = full.checks.filter((c: { status: string }) => c.status !== "pass"), kept = open.checks.filter((c: { title: string }) => c.title);
+  assert.equal(kept.length, FREE);
+  for (const c of bad) if (!kept.some((k: { id: string }) => k.id === c.id)) assert.ok(!sent.includes(JSON.stringify(c.title).slice(1, -1)), c.title);
+  assert.ok(!out.some((e: { type: string }) => e.type.startsWith("ai")));
+  assert.equal(open.facts.bots.length + open.tech.pages.length + open.tech.passages.length, 0);
+});
