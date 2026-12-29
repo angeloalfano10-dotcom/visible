@@ -12,8 +12,7 @@ export function Footer() {
   };
   const rest = () => [...keys.current!.children].forEach((b) => ((b as HTMLElement).style.transform = ""));
   return (
-    <footer className="foot dark" data-tone="dark">
-      <span className="edge" aria-hidden="true" />
+    <footer className="foot dark" data-tone="dark" data-window>
       <div className="wrap cols">
         <div><Logo /><p className="small" style={{ marginTop: 18, maxWidth: "34ch" }}>{site.tagline}</p>
           <address className="small" style={{ fontStyle: "normal", marginTop: 14 }}>{site.street && <>{site.street}<br /></>}{[site.postcode, site.city].filter(Boolean).join(" ")}, {site.country}{site.email && <><br /><a href={`mailto:${site.email}`}>{site.email}</a></>}{site.phone && <><br /><a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a></>}</address></div>

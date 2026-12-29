@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
+import { Field } from "@/components/Field";
 import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
 import { site } from "@/lib/site";
@@ -27,6 +28,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <head><script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} /></head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        <Field />
         <Header />
         <main id="main">{children}</main>
         <Footer />

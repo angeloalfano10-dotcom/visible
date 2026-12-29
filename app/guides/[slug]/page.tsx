@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { EndAudit, PageHead } from "@/components/Inner";
+import { EndAudit, Inner, PageHead } from "@/components/Inner";
 import { JsonLd } from "@/components/JsonLd";
 import { Faqs } from "@/components/ui";
 import { bySlug, guides, services } from "@/lib/content";
@@ -22,8 +22,8 @@ export default async function Page({ params }: P) {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage(path, g.title, g.description), breadcrumb(path, trail), faqPage(path, g.faqs), { "@type": "Article", "@id": `${abs(path)}#article`, headline: g.h1, description: g.description, abstract: g.answer, author: orgRef, publisher: orgRef, datePublished: site.updated, dateModified: site.updated, inLanguage: "en", image: `${site.url}/opengraph-image`, mainEntityOfPage: { "@id": `${abs(path)}#webpage` }, citation: g.sources.map((s) => s.u) }]} />
-      <PageHead trail={trail} h1={g.h1} answer={g.answer} />
-      <section className="sec alab pg" data-tone="light"><div className="wrap split" style={{ gridTemplateColumns: undefined }}>
+      <Inner word="guide" shot={guides.indexOf(g) + 1} time="night"><PageHead trail={trail} h1={g.h1} answer={g.answer} />
+      <section className="sec pg" ><div className="wrap split" style={{ gridTemplateColumns: undefined }}>
         <article className="art">
           <p className="small" style={{ fontSize: 15 }}>By Visible. Updated <time dateTime={site.updated}>{new Date(site.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>. {g.minutes} minute read.</p>
           {g.table && <div className="tbl" tabIndex={0} role="region" aria-label="Comparison"><table><thead><tr>{g.table.head.map((h) => <th key={h} scope="col">{h || <span className="vh">Aspect</span>}</th>)}</tr></thead><tbody>{g.table.rows.map(([h, ...c]) => <tr key={h}><th scope="row">{h}</th>{c.map((x) => <td key={x}>{x}</td>)}</tr>)}</tbody></table></div>}
@@ -31,9 +31,9 @@ export default async function Page({ params }: P) {
           <section><h2>Common questions</h2><Faqs items={g.faqs} /></section>
           <section><h2>Sources</h2><ul>{g.sources.map((s) => <li key={s.u}><a href={s.u} target="_blank" rel="noopener">{s.t}</a></li>)}</ul></section>
         </article>
-        <aside className="faq"><div className="stick" style={{ background: "var(--stone)", padding: 32 }}><h2 className="h3">Services on this topic</h2><ul className="chk" style={{ marginTop: 12 }}>{g.links.map((l) => bySlug(services, l)!).map((s) => <li key={s.slug}><Link className="tlink" href={`/services/${s.slug}`}>{s.name}</Link></li>)}</ul></div></aside>
+        <aside><div className="stick slab"><h2 className="h3">Services on this topic</h2><ul className="chk" style={{ marginTop: 12 }}>{g.links.map((l) => bySlug(services, l)!).map((s) => <li key={s.slug}><Link className="tlink" href={`/services/${s.slug}`}>{s.name}</Link></li>)}</ul></div></aside>
       </div></section>
       <EndAudit />
-    </>
+    </Inner></>
   );
 }

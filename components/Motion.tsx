@@ -1,6 +1,7 @@
 "use client";
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
+import { scroll } from "@/lib/scroll";
 
 /** Site-wide behaviour that needs no React state: smooth scroll, reveals, buttons, headline weight. */
 export function Motion() {
@@ -12,7 +13,8 @@ export function Motion() {
       if (dead) return;
       // Wheel scrolling is eased. On touch, Lenis keeps the phone's own momentum and handles jumps to sections.
       const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, anchors: { duration: 1.4 }, autoRaf: true });
-      stop = () => lenis.destroy();
+      scroll.lenis = lenis;
+      stop = () => { scroll.lenis = null; lenis.destroy(); };
     });
     return () => { dead = true; stop(); };
   }, []);

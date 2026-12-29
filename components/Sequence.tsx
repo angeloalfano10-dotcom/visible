@@ -22,7 +22,7 @@ export function Sequence({ children, beats }: { children: ReactNode; beats: stri
     <section className="hero dark" id="top" ref={root} data-window data-stage="hero" data-tone="dark">
       <div className="pin">
         <div className="open">{children}</div>
-        {beats.map((b) => <p className="beat" key={b}>{b}</p>)}
+        {beats.map((b) => <p className="beat" key={b}>{/* The last word is not text on the page: it stands in the scene. */ b.endsWith("visible.") ? <>{b.slice(0, -9)} <span className="vh">visible.</span></> : b}</p>)}
       </div>
     </section>
   );

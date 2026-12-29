@@ -1,7 +1,20 @@
 /** The brand's bar progression, straight from the identity kit. */
 export const BARS = [1, 1.7, 2.5, 3.4, 4.5, 5.8, 7.1];
+/** The seven services, as words short enough to stand on the horizon. */
+export const WORDS = ["website", "content", "local", "answers", "mentions", "sales", "results"];
 /** Kept off React on purpose: the WebGL loop reads this every frame. */
-export const field = { ping: 0, p: 0, q: 0, /** Which service is open. */ pick: 0, /** How far the day section, and the dusk part of the page, have come in. */ rise: 0, dusk: 0, stage: "hero" as "hero" | "day" | "case" | "dusk" };
+export const field = {
+  ping: 0,
+  /** Scroll progress: opening, example, last part of the home page, and any inner page. */
+  p: 0, q: 0, dusk: 0, scroll: 0,
+  /** "What we do": exact position (0 to 6) and the service it belongs to. */
+  s: 0, pick: 0,
+  /** The audit: which question is being asked, live scores once it runs, and the address being typed. */
+  ask: 0, scan: null as number[] | null, word: "",
+  /** Inner pages: the word on the horizon, the camera position (0 to 6) and the time of day. */
+  title: "", shot: 0, time: "noon" as "noon" | "gold" | "night",
+  stage: "hero" as "hero" | "day" | "case" | "audit" | "dusk" | "page",
+};
 export type GlyphKind = "scan" | "rise" | "pulse" | "wave" | "steps" | "funnel" | "chart" | "noise";
 export const GLYPH_N = 7;
 export function glyph(kind: string, i: number): number {

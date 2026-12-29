@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Audit } from "@/components/Audit";
 import { AuditBar } from "@/components/AuditBar";
 import { Disciplines } from "@/components/Disciplines";
-import { Field } from "@/components/Field";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
 import { Dusk } from "@/components/Dusk";
@@ -22,18 +21,16 @@ export default function Home() {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage("/", title, description), faqPage("/", homeFaqs), { "@type": "WebApplication", "@id": `${site.url}/#audit-tool`, name: "Visible website audit", url: `${site.url}/#audit`, applicationCategory: "BusinessApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, provider: orgRef, description: "Free audit that reads a website live and checks crawl access, indexing, content, structure, AI answer readiness, trust and speed." }]} />
-      <Field />
-      <Sequence beats={["Your customers search on Google.", "Now they ask ChatGPT too.", "We make you the answer."]}>
-        <div className="say"><h1><span className="k">SEO and GEO agency in Limassol, Cyprus</span> <span className="ln"><Weight now>Get found on Google</Weight></span> <span className="ln"><Weight now>and in ChatGPT.</Weight></span></h1>
-        <p className="lead">We improve your website and content, so customers find you first when they search Google or ask AI.</p></div>
-        <AuditBar />
+      <Sequence beats={["Your customers search on Google.", "Now they ask ChatGPT too.", "We make you visible."]}>
+        <div className="say"><h1><span className="k">SEO and GEO agency in Limassol, Cyprus</span> <span className="ln"><Weight now>Get found on Google</Weight></span> <span className="ln"><Weight now>and in ChatGPT.</Weight></span></h1></div>
+        <div className="act"><p className="lead">We improve your website and content, so customers find you first when they search Google or ask AI.</p><AuditBar /></div>
       </Sequence>
       <Disciplines />
       <Example />
       <Audit />
       <Dusk>
         <Statement />
-        <section className="qs faq" id="faq">
+        <section className="faqs" id="faq">
           <h2 className="h2"><Weight>Common questions.</Weight></h2><Faqs items={homeFaqs} />
         </section>
         <section className="sec clear con" id="contact">

@@ -2,13 +2,13 @@
 import { Check } from "@phosphor-icons/react/dist/ssr/Check";
 import { Copy } from "@phosphor-icons/react/dist/ssr/Copy";
 import { Minus } from "@phosphor-icons/react/dist/ssr/Minus";
+import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Printer } from "@phosphor-icons/react/dist/ssr/Printer";
 import { X } from "@phosphor-icons/react/dist/ssr/X";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { BARS } from "@/lib/bars";
+import { BARS, field } from "@/lib/bars";
 import { CATEGORIES, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
 import { AuditBar } from "./AuditBar";
-import { Glass } from "./Glass";
 import { LeadForm } from "./LeadForm";
 import { Glyph, Slats, Weight } from "./ui";
 
@@ -55,7 +55,7 @@ export function Audit() {
     ctl.current?.abort();
     const c = (ctl.current = new AbortController());
     setUrl(raw); setErr(""); setLog([]); setReport(null); setAi(null); setAiState(""); setCat(null); setPhase("run"); setStep("Connecting");
-    root.current?.querySelector(".top")?.scrollIntoView({ block: "start" });
+    root.current?.querySelector(".scan")?.scrollIntoView({ block: "start" });
     const fail = (m: string) => { setErr(m); setPhase("idle"); };
     try {
       const res = await fetch("/api/audit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ url: raw }), signal: c.signal });
@@ -102,6 +102,14 @@ export function Audit() {
     const mine = log.filter((l) => l.category === id);
     return mine.length ? mine.reduce((n, l) => n + (l.status === "pass" ? 1 : l.status === "warn" ? 0.5 : 0), 0) / mine.length : 0;
   };
+  // The seven bars in the scene ask their questions in turn, then stand at this website's scores.
+  const [ask, setAsk] = useState(0);
+  useEffect(() => {
+    if (phase !== "idle" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => { if (field.stage === "audit") setAsk((n) => (field.ask = (n + 1) % 7)); }, 2400);
+    return () => clearInterval(t);
+  }, [phase]);
+  useEffect(() => { field.scan = phase === "idle" ? null : CATEGORIES.map((c) => live(c.id) ?? 0); field.ask = -1; if (phase === "idle") field.ask = ask; if (phase !== "idle") field.word = url.replace(/^(https?:\/\/)?(www\.)?/, "").split("/")[0].slice(0, 28); });
   const order: Record<Status, number> = { fail: 0, warn: 1, pass: 2 };
   const items = (report?.checks ?? []).filter((c) => !cat || c.category === cat).sort((a, b) => order[a.status] - order[b.status] || b.weight - a.weight);
   const bad = items.filter((c) => c.status !== "pass"), good = items.filter((c) => c.status === "pass");
@@ -115,11 +123,18 @@ export function Audit() {
 
   return (
     <section className="audit" id="audit" ref={root}>
-      <div className={`band dark${phase === "run" || report ? " slim" : ""}`} data-tone="dark"><Glass /><div className="wrap top">
-          <div><h2 className="h2"><Weight>Get your free website audit.</Weight></h2><p className="lead">See how you do on Google and in AI answers. About 30 checks, with the results on this page. No email needed.</p></div>
-          <div><AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert" style={{ color: "var(--ink)", fontWeight: 600 }}>{err}</p>}</div>
-        </div></div>
-      {(phase === "run" || report) && <div className="sec alab out" data-tone="light"><div className="wrap">
+      <div className="scan dark" data-window data-stage="audit" data-tone="dark" data-phase={phase}>
+        <div className="hd">
+          {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2></>
+            : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
+            : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run about 30 checks and show you the results here. Free, no email needed.</p></>}
+        </div>
+        <div className="ft">
+          {phase === "idle" && <p className="asks" aria-hidden="true">{CATEGORIES.map((c, i) => <span key={c.id} data-on={i === ask}><b>{c.name}</b>{c.asks}</span>)}</p>}
+          <AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert">{err}</p>}
+        </div>
+      </div>
+      {(phase === "run" || report) && <div className="sec dark out" data-tone="dark"><div className="wrap">
         <div className={`meter${phase === "run" ? " run" : ""}`} role="group" aria-label="Scores by category">
           {CATEGORIES.map((c, n) => {
             const v = live(c.id), style = { "--f": BARS[n] + 4, "--n": n, "--v": v === null ? 0.17 + n * 0.05 : Math.max(0.03, v) } as CSSProperties;
@@ -131,13 +146,12 @@ export function Audit() {
           })}
         </div>
 
-        {phase === "run" && <div className="log"><p className="now" role="status">{step}</p><ul aria-hidden="true">{log.slice(-10).map((l) => <li key={l.text}><Icon s={l.status} />{l.text}</li>)}</ul></div>}
+        {phase === "run" && <div className="log"><p className="now">{step}</p><ul aria-hidden="true">{log.slice(-10).map((l) => <li key={l.text}><Icon s={l.status} />{l.text}</li>)}</ul></div>}
 
         {report && (
           <div className="rep" ref={rep}>
             <div className="verdict">
-              <p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="vh"> out of 100</span></p>
-              <div><h3>{headline(report)}</h3>{ai && <p>{ai.verdict}</p>}
+              <div>{ai && <p>{ai.verdict}</p>}
                 <p className="small">Score out of 100, from {report.checks.filter((c) => c.weight).length} scored checks across {report.facts.pagesRead.length} {report.facts.pagesRead.length === 1 ? "page" : "pages"}.</p>
                 <ul className="bots" aria-label="Crawler access">{report.facts.bots.map((b) => <li key={b.name} title={b.owner}>{b.allowed ? <Check className="ok" size={14} weight="bold" aria-hidden="true" /> : <X className="bad" size={14} weight="bold" aria-hidden="true" />}{b.name}<span className="vh">{b.allowed ? " allowed" : " blocked"}</span></li>)}</ul></div>
             </div>
@@ -150,7 +164,7 @@ export function Audit() {
                 <div className="mview" data-in=""><h3>What an AI engine can say about you today</h3><blockquote>{ai.machineView}</blockquote>
                   {!!ai.missingFacts.length && <><p>What it cannot find out</p><ul>{ai.missingFacts.map((m) => <li key={m}><X size={14} weight="bold" aria-hidden="true" />{m}</li>)}</ul></>}</div>
                 <div><h3>What to do first</h3><ol className="pri">{ai.priorities.map((p) => <li key={p.title}><strong className="h3">{p.title}</strong><div><p>{p.why}</p><p>{p.how}</p></div><span className="small">{p.effort} effort</span></li>)}</ol></div>
-                {!!ai.questions.length && <div><h3>Questions your buyers ask</h3><ul className="qs">{ai.questions.map((q) => <li key={q.question}>{q.covered ? <Check className="ok" size={18} weight="bold" aria-hidden="true" /> : <X className="bad" size={18} weight="bold" aria-hidden="true" />}{q.question}<small>{q.covered ? "Answered on" : "Not answered. Suggested page:"} {q.page}</small></li>)}</ul></div>}
+                {!!ai.questions.length && <div><h3>Questions your buyers ask</h3><ul className="ansq">{ai.questions.map((q) => <li key={q.question}>{q.covered ? <Check className="ok" size={18} weight="bold" aria-hidden="true" /> : <X className="bad" size={18} weight="bold" aria-hidden="true" />}{q.question}<small>{q.covered ? "Answered on" : "Not answered. Suggested page:"} {q.page}</small></li>)}</ul></div>}
                 {!!ai.rewrites.length && <div><h3>Text you can use now</h3><ul className="rw">{ai.rewrites.map((r) => <li key={r.field}><span className="small">{r.field}</span><s>{r.before}</s><strong>{r.after}</strong><span className="small">{r.reason}</span></li>)}</ul></div>}
                 {!!ai.plan.length && <div><h3>Your next 90 days</h3><ol className="plan">{ai.plan.map((p) => <li key={p.window}><h4>{p.window}</h4><ul>{p.actions.map((a) => <li key={a}>{a}</li>)}</ul></li>)}</ol></div>}
                 {ai.schema && <div><h3>Structured data to paste in</h3><p className="note" style={{ margin: "0 0 16px" }}>Drafted by AI from your own pages. Check every fact before you publish it.</p><Code text={`<script type="application/ld+json">\n${ai.schema}\n</script>`} /></div>}
@@ -159,7 +173,7 @@ export function Audit() {
 
             <div className="tools"><h3 className="h3">{cat ? CATEGORIES.find((c) => c.id === cat)!.name : "Every check"}{cat && <button className="tlink" style={{ marginLeft: 20, fontSize: 15 }} onClick={() => setCat(null)}>Show all</button>}</h3>
               <button className="btn line" onClick={() => print()}><Slats /><Printer size={18} weight="bold" aria-hidden="true" />Save as PDF</button></div>
-            {bad.map((c, i) => <Row key={c.id} c={c} open={i === 0} />)}{good.map((c) => <Row key={c.id} c={c} />)}
+            {bad.map((c, i) => <Row key={c.id} c={c} open={i === 0} />)}{good.length > 0 && (cat ? good.map((c) => <Row key={c.id} c={c} />) : <details className="passed"><summary><b>{good.length}</b> {good.length === 1 ? "check" : "checks"} passed<Plus size={22} weight="bold" aria-hidden="true" /></summary>{good.map((c) => <Row key={c.id} c={c} />)}</details>)}
 
             <div className="split lead-in" style={{ marginTop: "clamp(64px,8vw,120px)" }}>
               <div><h3 className="h2">Want this fixed?</h3><p className="lead">Send us the audit. We will reply with what we would do first, and what it would cost.</p></div>
