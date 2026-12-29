@@ -12,7 +12,7 @@ export default function Page() {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage("/services", title, description, "CollectionPage"), breadcrumb("/services", trail), { "@type": "ItemList", itemListElement: items.map((x, i) => ({ "@type": "ListItem", position: i + 1, name: x.h1, url: abs(`/services/${x.slug}`) })) }]} />
-      <Inner word="services" shot={6} time="noon"><PageHead trail={trail} h1="Search services in Limassol and Cyprus" answer="Visible offers seven search services: technical SEO, content, local SEO, generative engine optimisation (GEO), digital PR, conversion and measurement. Most projects start with an audit, then use the two or three that will earn the most." />
+      <Inner><PageHead fig={6} trail={trail} h1="Search services in Limassol and Cyprus" answer="Visible offers seven search services: technical SEO, content, local SEO, generative engine optimisation (GEO), digital PR, conversion and measurement. Most projects start with an audit, then use the two or three that will earn the most." />
       <section className="sec pg" ><div className="wrap"><ul className="idx">{items.map((x) => <li key={x.slug}><Link href={`/services/${x.slug}`}><h2>{x.name}</h2><p>{x.line}</p><ArrowRight size={24} aria-hidden="true" /></Link></li>)}</ul></div></section>
       <EndAudit />
     </Inner></>

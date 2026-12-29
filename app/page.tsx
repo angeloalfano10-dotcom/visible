@@ -4,7 +4,6 @@ import { AuditBar } from "@/components/AuditBar";
 import { Disciplines } from "@/components/Disciplines";
 import { JsonLd } from "@/components/JsonLd";
 import { LeadForm } from "@/components/LeadForm";
-import { Dusk } from "@/components/Dusk";
 import { Statement } from "@/components/Statement";
 import { Example } from "@/components/Example";
 import { Sequence } from "@/components/Sequence";
@@ -28,15 +27,13 @@ export default function Home() {
       <Disciplines />
       <Example />
       <Audit />
-      <Dusk>
         <Statement />
-        <section className="faqs" id="faq">
+        <section className="faqs" id="faq" data-tone="light">
           <h2 className="h2"><Weight>Common questions.</Weight></h2><Faqs items={homeFaqs} />
         </section>
-        <section className="sec clear con" id="contact">
-          <div className="wrap" style={{ width: "100%" }}><h2 className="h2"><Weight>Talk to us.</Weight></h2><p className="lead">Tell us about your business. We will reply with what we would do first.</p><LeadForm /></div>
+        <section className="sec dark con" id="contact" data-tone="dark">
+          <div className="wrap two2"><div><h2 className="h2"><Weight>Talk to us.</Weight></h2><p className="lead">Tell us about your business. We will reply with what we would do first.</p></div><LeadForm /></div>
         </section>
-      </Dusk>
     </>
   );
 }

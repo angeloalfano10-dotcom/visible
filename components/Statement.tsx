@@ -16,7 +16,7 @@ export function Statement() {
   }, []);
   const word = (w: string, i: number) => <span key={i}><span className="w1">{w}</span> </span>;
   return (
-    <section className="state" id="industries" ref={root}>
+    <section className="state" id="industries" data-tone="light" ref={root}>
       <h2 className="vh">Who we work with</h2>
       <p>{PARTS.map(([t, slug], i) => slug ? <Link key={i} href={`/industries/${slug}`}>{t.split(" ").map(word)}</Link> : <span key={i}>{t.split(" ").map(word)}</span>)}</p>
     </section>

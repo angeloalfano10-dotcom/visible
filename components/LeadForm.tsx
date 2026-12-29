@@ -2,7 +2,6 @@
 import { PaperPlaneTilt } from "@phosphor-icons/react/dist/ssr/PaperPlaneTilt";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { field } from "@/lib/bars";
 import { Glyph, Slats } from "./ui";
 
 export function LeadForm({ website, score }: { website?: string; score?: number }) {
@@ -16,7 +15,7 @@ export function LeadForm({ website, score }: { website?: string; score?: number 
       const r = await fetch("/api/lead", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...Object.fromEntries(new FormData(ref.current!)), score }) });
       const j = await r.json();
       if (!r.ok) { set("idle"); setErr(j); if (j.field) (ref.current!.elements.namedItem(j.field) as HTMLElement)?.focus(); return; }
-      field.ping++; set("sent");
+      set("sent");
     } catch { set("idle"); setErr({ message: "Your message did not go through. Check your connection and try again." }); }
   };
   if (state === "sent") return <div className="sent" role="status"><Glyph kind="rise" live />Your message has been sent. We will reply by email.</div>;

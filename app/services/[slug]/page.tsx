@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { EndAudit, Inner, PageHead } from "@/components/Inner";
 import { JsonLd } from "@/components/JsonLd";
 import { Faqs, Weight } from "@/components/ui";
-import { WORDS } from "@/lib/bars";
 import { bySlug, guides, sectors, services } from "@/lib/content";
 import { abs, breadcrumb, faqPage, orgRef, organization, webpage, website } from "@/lib/schema";
 
@@ -26,7 +25,7 @@ export default async function Page({ params }: P) {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage(path, s.title, s.description), breadcrumb(path, trail), faqPage(path, s.faqs), { "@type": "Service", "@id": `${abs(path)}#service`, name: s.name, serviceType: s.name, description: s.answer, url: abs(path), provider: orgRef, areaServed: { "@type": "Country", name: "Cyprus" }, mainEntityOfPage: { "@id": `${abs(path)}#webpage` } }]} />
-      <Inner word={WORDS[n]} shot={n}><PageHead trail={trail} h1={s.h1} answer={s.answer} />
+      <Inner><PageHead fig={n} trail={trail} h1={s.h1} answer={s.answer} />
       <section className="sec pg" ><div className="wrap"><h2 className="h2"><Weight>What the work includes</Weight></h2><ul className="tiles">{s.work.map((w) => <li key={w.t} data-in=""><h3 className="h3">{w.t}</h3><p>{w.d}</p></li>)}</ul></div></section>
       <section className="sec pg" ><div className="wrap split">
         <div><h2 className="h3">Signs you need it</h2><ul className="chk">{s.signs.map((x) => <li key={x}><ArrowRight size={18} weight="bold" aria-hidden="true" />{x}</li>)}</ul></div>

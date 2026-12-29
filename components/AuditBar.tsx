@@ -2,7 +2,6 @@
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
-import { field } from "@/lib/bars";
 import { Slats } from "./ui";
 
 /** The address box. On the home page it starts the audit in place, elsewhere it goes there first. */
@@ -22,7 +21,7 @@ export function AuditBar({ busy, onRun, value }: { busy?: boolean; onRun?: (url:
     <form className="ask" action="/" method="get" onSubmit={submit} noValidate>
       <div className="row">
         <label htmlFor={id}>Your website address</label>
-        <input id={id} name="audit" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="yourcompany.com" key={value} defaultValue={value} aria-invalid={!!err} aria-describedby={`${id}e`} onFocus={() => (field.ping++)} onInput={(e) => { field.word = e.currentTarget.value.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?/, "").split("/")[0].slice(0, 28); if (err) setErr(""); }} />
+        <input id={id} name="audit" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="yourcompany.com" key={value} defaultValue={value} aria-invalid={!!err} aria-describedby={`${id}e`} onInput={() => err && setErr("")} />
         <button className="btn" disabled={busy}><Slats />{busy ? "Auditing" : "Get my free audit"}<ArrowRight size={18} weight="bold" aria-hidden="true" /></button>
       </div>
       <p className="err" id={`${id}e`} role="alert">{err}</p>

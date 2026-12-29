@@ -22,7 +22,7 @@ export default async function Page({ params }: P) {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage(path, g.title, g.description), breadcrumb(path, trail), faqPage(path, g.faqs), { "@type": "Article", "@id": `${abs(path)}#article`, headline: g.h1, description: g.description, abstract: g.answer, author: orgRef, publisher: orgRef, datePublished: site.updated, dateModified: site.updated, inLanguage: "en", image: `${site.url}/opengraph-image`, mainEntityOfPage: { "@id": `${abs(path)}#webpage` }, citation: g.sources.map((s) => s.u) }]} />
-      <Inner word="guide" shot={guides.indexOf(g) + 1} time="night"><PageHead trail={trail} h1={g.h1} answer={g.answer} />
+      <Inner><PageHead fig={guides.indexOf(g) + 1} trail={trail} h1={g.h1} answer={g.answer} />
       <section className="sec pg" ><div className="wrap split" style={{ gridTemplateColumns: undefined }}>
         <article className="art">
           <p className="small" style={{ fontSize: 15 }}>By Visible. Updated <time dateTime={site.updated}>{new Date(site.updated).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}</time>. {g.minutes} minute read.</p>

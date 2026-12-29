@@ -9,8 +9,6 @@ import { Faqs, Weight } from "@/components/ui";
 import { bySlug, sectors, services } from "@/lib/content";
 import { abs, breadcrumb, faqPage, orgRef, organization, webpage, website } from "@/lib/schema";
 
-/** The word on the horizon. */
-const WORD: Record<string, string> = { "real-estate": "homes", "fintech-forex": "fintech", "shipping-maritime": "shipping", "hotels-hospitality": "hotels", "b2b-saas": "software" };
 type P = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => sectors.map(({ slug }) => ({ slug }));
@@ -25,7 +23,7 @@ export default async function Page({ params }: P) {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage(path, s.title, s.description), breadcrumb(path, trail), faqPage(path, s.faqs), { "@type": "Service", "@id": `${abs(path)}#service`, name: s.h1, serviceType: "Search engine optimisation", audience: { "@type": "BusinessAudience", name: s.name }, description: s.answer, url: abs(path), provider: orgRef, areaServed: { "@type": "Country", name: "Cyprus" } }]} />
-      <Inner word={WORD[s.slug]} shot={sectors.indexOf(s) + 1} time="gold"><PageHead trail={trail} h1={s.h1} answer={s.answer} />
+      <Inner><PageHead fig={sectors.indexOf(s) + 1} trail={trail} h1={s.h1} answer={s.answer} />
       <section className="sec pg" ><div className="wrap split">
         <div><h2 className="h2"><Weight>What your buyers ask</Weight></h2><p className="lead">Typical questions we would research first, in Google and in AI engines.</p></div>
         <ul className="chk">{s.asks.map((x, i) => <li key={x} data-in="" style={{ "--d": i, fontSize: "clamp(1.2rem,1.9vw,1.7rem)", letterSpacing: "-.03em" } as React.CSSProperties}><MagnifyingGlass size={22} weight="bold" aria-hidden="true" />{x}</li>)}</ul>

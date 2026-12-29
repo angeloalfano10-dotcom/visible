@@ -6,7 +6,7 @@ import { Plus } from "@phosphor-icons/react/dist/ssr/Plus";
 import { Printer } from "@phosphor-icons/react/dist/ssr/Printer";
 import { X } from "@phosphor-icons/react/dist/ssr/X";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { BARS, field } from "@/lib/bars";
+import { BARS, MARK, MARK_W, MARK_X } from "@/lib/bars";
 import { CATEGORIES, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
 import { AuditBar } from "./AuditBar";
 import { LeadForm } from "./LeadForm";
@@ -102,14 +102,13 @@ export function Audit() {
     const mine = log.filter((l) => l.category === id);
     return mine.length ? mine.reduce((n, l) => n + (l.status === "pass" ? 1 : l.status === "warn" ? 0.5 : 0), 0) / mine.length : 0;
   };
-  // The seven bars in the scene ask their questions in turn, then stand at this website's scores.
+  // The seven bars ask their questions in turn, then stand at this website's scores.
   const [ask, setAsk] = useState(0);
   useEffect(() => {
     if (phase !== "idle" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => { if (field.stage === "audit") setAsk((n) => (field.ask = (n + 1) % 7)); }, 2400);
+    const t = setInterval(() => setAsk((n) => (n + 1) % 7), 2600);
     return () => clearInterval(t);
   }, [phase]);
-  useEffect(() => { field.scan = phase === "idle" ? null : CATEGORIES.map((c) => live(c.id) ?? 0); field.ask = -1; if (phase === "idle") field.ask = ask; if (phase !== "idle") field.word = url.replace(/^(https?:\/\/)?(www\.)?/, "").split("/")[0].slice(0, 28); });
   const order: Record<Status, number> = { fail: 0, warn: 1, pass: 2 };
   const items = (report?.checks ?? []).filter((c) => !cat || c.category === cat).sort((a, b) => order[a.status] - order[b.status] || b.weight - a.weight);
   const bad = items.filter((c) => c.status !== "pass"), good = items.filter((c) => c.status === "pass");
@@ -123,7 +122,8 @@ export function Audit() {
 
   return (
     <section className="audit" id="audit" ref={root}>
-      <div className="scan dark" data-window data-stage="audit" data-tone="dark" data-phase={phase}>
+      <div className="scan copper" data-tone="copper" data-phase={phase}>
+        <div className="ab" aria-hidden="true">{CATEGORIES.map((c, i) => <b key={c.id} data-on={phase === "idle" ? i === ask : live(c.id)! > 0} style={{ left: `${(MARK_X[i] / MARK) * 100}%`, width: `${(MARK_W[i] / MARK) * 100}%`, "--h": phase === "idle" ? (i === ask ? 1 : 0.34 + i * 0.07) : Math.max(0.02, live(c.id) ?? 0) } as CSSProperties} />)}</div>
         <div className="hd">
           {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2></>
             : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
@@ -134,7 +134,7 @@ export function Audit() {
           <AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert">{err}</p>}
         </div>
       </div>
-      {(phase === "run" || report) && <div className="sec dark out" data-tone="dark"><div className="wrap">
+      {(phase === "run" || report) && <div className="sec out" data-tone="light"><div className="wrap">
         <div className={`meter${phase === "run" ? " run" : ""}`} role="group" aria-label="Scores by category">
           {CATEGORIES.map((c, n) => {
             const v = live(c.id), style = { "--f": BARS[n] + 4, "--n": n, "--v": v === null ? 0.17 + n * 0.05 : Math.max(0.03, v) } as CSSProperties;
