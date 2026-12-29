@@ -16,7 +16,7 @@ export function Field() {
       document.querySelectorAll("[data-window]").forEach((el) => io!.observe(el));
     };
     // The headline paints first. The scene loads once the browser is free.
-    const phone = innerWidth < 800;
+    const phone = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
     if (phone) { const t = setTimeout(go, 3200); return () => { dead = true; clearTimeout(t); io?.disconnect(); engine?.stop(); }; }
     const idle = typeof requestIdleCallback === "function" ? requestIdleCallback(go, { timeout: 1200 }) : (setTimeout(go, 300) as unknown as number);
     return () => { dead = true; (typeof cancelIdleCallback === "function" ? cancelIdleCallback : clearTimeout)(idle); io?.disconnect(); engine?.stop(); };

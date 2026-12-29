@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import { BARS } from "@/lib/bars";
 import { CATEGORIES, type AiReport, type AuditEvent, type CategoryId, type Check as Item, type Report, type Status } from "@/lib/audit/types";
 import { AuditBar } from "./AuditBar";
+import { Glass } from "./Glass";
 import { LeadForm } from "./LeadForm";
 import { Glyph, Slats, Weight } from "./ui";
 
@@ -113,13 +114,12 @@ export function Audit() {
   );
 
   return (
-    <section className="sec alab audit" id="audit" ref={root} data-tone="light">
-      <div className="wrap">
-        <div className="top">
-          <div><h2 className="h2"><Weight>See your site the way a machine does.</Weight></h2><p className="lead">Enter your address. We read the site live, run about 30 checks and show the evidence for each one. Free, with no email needed.</p></div>
-          <div><AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert" style={{ color: "var(--alert)", fontWeight: 600 }}>{err}</p>}</div>
-        </div>
-
+    <section className="audit" id="audit" ref={root}>
+      <div className={`band dark${phase === "run" || report ? " slim" : ""}`} data-tone="dark"><Glass /><div className="wrap top">
+          <div><h2 className="h2"><Weight>Get your free website audit.</Weight></h2><p className="lead">See how you do on Google and in AI answers. About 30 checks, with the results on this page. No email needed.</p></div>
+          <div><AuditBar busy={phase === "run"} onRun={run} value={url} />{err && <p className="err" role="alert" style={{ color: "var(--ink)", fontWeight: 600 }}>{err}</p>}</div>
+        </div></div>
+      {(phase === "run" || report) && <div className="sec alab out" data-tone="light"><div className="wrap">
         <div className={`meter${phase === "run" ? " run" : ""}`} role="group" aria-label="Scores by category">
           {CATEGORIES.map((c, n) => {
             const v = live(c.id), style = { "--f": BARS[n] + 4, "--n": n, "--v": v === null ? 0.17 + n * 0.05 : Math.max(0.03, v) } as CSSProperties;
@@ -167,7 +167,7 @@ export function Audit() {
             </div>
           </div>
         )}
-      </div>
+      </div></div>}
     </section>
   );
 }

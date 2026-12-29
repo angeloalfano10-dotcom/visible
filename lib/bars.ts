@@ -1,13 +1,13 @@
 /** The brand's bar progression, straight from the identity kit. */
 export const BARS = [1, 1.7, 2.5, 3.4, 4.5, 5.8, 7.1];
 /** Kept off React on purpose: the WebGL loop reads this every frame. */
-export const field = { state: 0, ping: 0 };
+export const field = { ping: 0 };
 export type GlyphKind = "scan" | "rise" | "pulse" | "wave" | "steps" | "funnel" | "chart" | "noise";
-export const GLYPH_N = 40;
+export const GLYPH_N = 7;
 export function glyph(kind: string, i: number): number {
   const t = i / (GLYPH_N - 1);
   const n = Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
-  const v = kind === "scan" ? (i % 5 === 0 ? 1 : 0.18 + n * 0.22)
+  const v = kind === "scan" ? (i % 3 === 0 ? 1 : 0.18 + n * 0.22)
     : kind === "rise" ? 0.08 + 0.92 * t ** 1.7
     : kind === "pulse" ? 0.08 + 0.92 * Math.exp(-((t - 0.5) ** 2) / 0.018)
     : kind === "wave" ? 0.14 + 0.86 * Math.abs(Math.sin(t * 9.4) * Math.sin(t * Math.PI))

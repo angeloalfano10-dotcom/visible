@@ -25,7 +25,7 @@ export function Wipe({ to, down }: { to: string; down?: boolean }) {
 }
 export const Cover = () => <span className="cov" aria-hidden="true">{cols}</span>;
 export function Glyph({ kind, live }: { kind: string; live?: boolean }) {
-  return <div className={`gl${live ? " live" : ""}`} aria-hidden="true">{Array.from({ length: GLYPH_N }, (_, n) => <b key={n} className={n >= GLYPH_N - 2 ? "c" : undefined} style={v({ "--h": glyph(kind, n), "--n": n })} />)}</div>;
+  return <div className={`gl${live ? " live" : ""}`} aria-hidden="true">{Array.from({ length: GLYPH_N }, (_, n) => <b key={n} className={n === GLYPH_N - 1 ? "c" : undefined} style={v({ "--h": glyph(kind, n), "--n": n, "--f": BARS[n] })} />)}</div>;
 }
 const X = [0, 6.5, 13.5, 21.5, 30.5, 40.5, 52], W = [1.2, 2, 3, 4.2, 5.5, 7, 8.5];
 /** The logo's bars, drawn by the page itself. The 3D slabs take over in the same place once they load. */

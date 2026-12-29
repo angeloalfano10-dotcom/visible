@@ -30,7 +30,7 @@ export function LeadForm({ website, score }: { website?: string; score?: number 
       {website ? <input type="hidden" name="website" value={website} /> : <label className="fld">Website<input name="website" inputMode="url" autoComplete="url" autoCapitalize="none" /></label>}
       <label className="fld">What should search bring you?<textarea name="message" placeholder="For example: more direct bookings from Germany" /></label>
       <input name="company_fax" tabIndex={-1} autoComplete="off" aria-hidden="true" className="vh" />
-      <div><button className="btn mag" disabled={state === "busy"}><Slats />{state === "busy" ? "Sending" : "Talk to us"}<PaperPlaneTilt size={18} weight="bold" aria-hidden="true" /></button></div>
+      <div><button className="btn mag" disabled={state === "busy"}><Slats />{state === "busy" ? "Sending" : "Send message"}<PaperPlaneTilt size={18} weight="bold" aria-hidden="true" /></button></div>
       {err && !err.field && <p className="fld" role="alert"><span className="e">{err.message}</span></p>}
       <p className="small">We use your details to reply to you, and for nothing else. <Link href="/privacy">Privacy</Link></p>
     </form>

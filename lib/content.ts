@@ -6,11 +6,11 @@ export type Service = {
 
 export const services: Service[] = [
   {
-    slug: "technical-seo", bar: "Technical", name: "Technical SEO", glyph: "scan",
+    slug: "technical-seo", bar: "Technical SEO", name: "Technical SEO", glyph: "scan",
     title: "Technical SEO in Limassol, Cyprus",
     description: "Technical SEO for companies in Cyprus. We fix crawling, indexing, rendering and speed, so Google and AI engines can read every page that earns you money.",
     h1: "Technical SEO that gets every page read",
-    line: "We remove whatever stops a crawler from reading, understanding and ranking your pages.",
+    line: "We fix what stops Google from reading and ranking your website.",
     answer: "Technical SEO is the work that lets search engines and AI crawlers reach, read and index a website. It covers crawl rules, rendering, site structure, duplicate pages, speed and structured data. It comes first because content on a page that cannot be read earns nothing.",
     work: [
       { t: "Crawl and index control", d: "We compare the pages you want found with the pages engines hold, then close the gap in both directions." },
@@ -20,7 +20,7 @@ export const services: Service[] = [
       { t: "Migrations", d: "We map every old address to a new one before a redesign goes live, and watch the logs afterwards." },
       { t: "Languages", d: "We set up Greek, English and Russian versions so each audience lands on the right one." },
     ],
-    get: ["A crawl report ranked by commercial impact", "Tickets a developer can start on the same day", "A check after each release that the fix is live"],
+    get: ["A ranked list of what is broken", "Clear fixes your developer can start today", "A check that every fix is live"],
     signs: ["New pages take weeks to appear in Google", "Traffic fell after a redesign", "Search shows the wrong page or the wrong language"],
     faqs: [
       { q: "How long does technical SEO take to show results?", a: "Google has to crawl a page again before a fix counts. On a small site that can take days. On a large one it can take several weeks." },
@@ -33,7 +33,7 @@ export const services: Service[] = [
     title: "SEO Content Strategy in Cyprus",
     description: "SEO content strategy for Cyprus companies: the questions your buyers ask, answered on pages that rank in Google and get quoted by AI engines.",
     h1: "Content built on questions buyers ask",
-    line: "We find what buyers ask before they choose, then build the page that answers it best.",
+    line: "We write the pages your buyers are searching for.",
     answer: "SEO content strategy decides which pages a company needs, what each must answer and how they link together. It starts from the questions buyers ask before spending money, not from a publishing calendar. One page that settles a buying question is worth more than twenty that restate it.",
     work: [
       { t: "Demand map", d: "Every query with commercial intent in your market, grouped by the decision behind it." },
@@ -42,7 +42,7 @@ export const services: Service[] = [
       { t: "Answer-first writing", d: "Each section opens with the answer. Detail follows. People and machines both read it faster." },
       { t: "Repair", d: "We merge, rewrite or remove weak pages before we publish new ones." },
     ],
-    get: ["A page plan tied to revenue", "Finished pages, approved by your specialist", "A review of each page after it has had time to rank"],
+    get: ["A plan of the pages worth writing", "Finished pages, approved by your specialist", "A review of each page after it has had time to rank"],
     signs: ["The blog gets visits but no enquiries", "Several pages target the same search", "Competitors are quoted and you are not"],
     faqs: [
       { q: "Do you use AI to write content?", a: "We use it for research and checks. The facts, opinions and examples come from your people, because that is the part an engine cannot find elsewhere." },
@@ -51,11 +51,11 @@ export const services: Service[] = [
     ], related: ["generative-engine-optimisation", "technical-seo"],
   },
   {
-    slug: "local-seo", bar: "Local", name: "Local SEO", glyph: "pulse",
+    slug: "local-seo", bar: "Local SEO", name: "Local SEO", glyph: "pulse",
     title: "Local SEO in Limassol and Across Cyprus",
     description: "Local SEO in Limassol: Google Business Profile, map results, reviews and location pages in the languages your customers search in.",
     h1: "Local SEO for Limassol and all of Cyprus",
-    line: "We put you on the map result when someone nearby is ready to choose.",
+    line: "We get you onto Google Maps results when someone nearby is ready to buy.",
     answer: "Local SEO makes a business appear when people search for a service in a place, such as \"dentist in Limassol\" or \"lawyer near me\". Google ranks local results on relevance, distance and prominence. We work on the two you can change: relevance and prominence.",
     work: [
       { t: "Google Business Profile", d: "Categories, services, photos and opening hours, complete and kept current." },
@@ -73,11 +73,11 @@ export const services: Service[] = [
     ], related: ["digital-pr", "conversion"],
   },
   {
-    slug: "generative-engine-optimisation", bar: "GEO", name: "GEO and AI search", glyph: "wave",
+    slug: "generative-engine-optimisation", bar: "AI search", name: "GEO and AI search", glyph: "wave",
     title: "Generative Engine Optimisation (GEO) in Cyprus",
     description: "GEO agency in Limassol, Cyprus. We make your company easy for ChatGPT, Gemini, Perplexity and Google AI Overviews to find, verify and cite.",
     h1: "Generative engine optimisation: be the source AI cites",
-    line: "We make your company the source that ChatGPT, Gemini and Perplexity can find, check and cite.",
+    line: "We help ChatGPT, Gemini and Perplexity find your company and recommend it.",
     answer: "Generative engine optimisation (GEO) is the work of getting a company named and cited in answers from AI engines such as ChatGPT, Gemini, Perplexity and Google AI Overviews. It has three parts: let AI crawlers in, publish facts worth quoting, and make sure independent sources confirm them.",
     work: [
       { t: "Prompt research", d: "We collect the questions your buyers put to AI engines and record who gets named today." },
@@ -87,7 +87,7 @@ export const services: Service[] = [
       { t: "Outside confirmation", d: "We earn mentions on the sites these engines already cite in your market." },
       { t: "Citation tracking", d: "We repeat the same prompts on a schedule and report how often you appear." },
     ],
-    get: ["A baseline of who AI engines name in your market", "Pages rewritten to be quoted", "A regular report on citation share"],
+    get: ["A report on who AI recommends in your market", "Pages rewritten so AI can quote them", "Regular tracking of how often you are named"],
     signs: ["ChatGPT names competitors but not you", "AI answers about you are wrong or out of date", "Search impressions hold while clicks fall"],
     faqs: [
       { q: "What is the difference between SEO and GEO?", a: "SEO earns a position in a list of links. GEO earns a mention inside a written answer. Google treats both as the same discipline, and most of the work is shared: a site that can be crawled, original facts and outside trust." },
@@ -96,11 +96,11 @@ export const services: Service[] = [
     ], related: ["content-strategy", "digital-pr"],
   },
   {
-    slug: "digital-pr", bar: "Authority", name: "Digital PR", glyph: "steps",
+    slug: "digital-pr", bar: "Digital PR", name: "Digital PR", glyph: "steps",
     title: "Digital PR and Link Building in Cyprus",
     description: "Digital PR for Cyprus companies. We earn coverage and links from publications your buyers read and search engines trust. No bought links.",
     h1: "Digital PR that earns coverage and links",
-    line: "We earn mentions from publications that buyers read and engines trust.",
+    line: "We get your company mentioned in publications that Google and AI trust.",
     answer: "Digital PR earns coverage and links by giving journalists something worth publishing, such as original data or an expert view. Links from trusted sites help a company rank. Mentions on them help AI engines confirm that it is real and relevant.",
     work: [
       { t: "Source mapping", d: "We list the publications that search and AI engines already cite in your sector." },
@@ -121,7 +121,7 @@ export const services: Service[] = [
     title: "Conversion Rate Optimisation in Cyprus",
     description: "Conversion rate optimisation for search traffic in Cyprus. We turn more of the visitors you already have into qualified enquiries.",
     h1: "Turn search visits into enquiries",
-    line: "We turn more of the visits you already earn into qualified enquiries.",
+    line: "We turn more of your website visitors into enquiries.",
     answer: "Conversion rate optimisation raises the share of visitors who enquire, book or buy. We start with the pages that already receive search traffic, because improving them pays back before any new ranking does.",
     work: [
       { t: "Page review", d: "We compare what the search promised with what the page delivers in the first five seconds." },
@@ -142,7 +142,7 @@ export const services: Service[] = [
     title: "SEO Reporting and Analytics in Cyprus",
     description: "SEO reporting tied to revenue. We track non-brand search, AI citations, enquiries and cost per lead for companies in Cyprus.",
     h1: "SEO reporting your finance team can use",
-    line: "We report search in the terms your finance team uses: enquiries, cost and revenue.",
+    line: "We show you what search brings in: enquiries, cost and revenue.",
     answer: "SEO measurement connects search activity to money. We separate people who searched for your name from people who found you through a service, then follow the second group to an enquiry and its value.",
     work: [
       { t: "Clean tracking", d: "Analytics, Search Console and your CRM, set up with consent and checked against each other." },

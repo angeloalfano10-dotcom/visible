@@ -19,9 +19,8 @@ Next.js site for Visible, an SEO and GEO agency in Limassol.
 
 - `lib/content.ts`: every service, industry, guide and FAQ. Add an entry and its page, share image, sitemap line, schema and llms.txt entry follow.
 - `lib/audit/`: the audit. `fetch.ts` only connects to public addresses. `checks.ts` holds the measured checks. `ai.ts` holds the prompt.
-- `components/engine.ts`: the seven slabs of the logo, and the splinters they break into. `components/Develop.tsx`: the photograph that develops from a barcode.
+- `components/engine.ts`: the seven slabs of the logo in WebGL, and how they widen into the next page. `components/Glass.tsx`: the light behind fluted glass. `components/Journey.tsx`: the four-step picture of how the service works.
 
 ## Photo credits (Unsplash licence, free for commercial use)
 
-- Limassol Marina at sunset: Savvas Argyrou, https://unsplash.com/photos/ad56LwoRuhU (sky colour graded)
 - White limestone and sea, Limassol: Anna Krylova, https://unsplash.com/photos/FMpwCyXHV6s
