@@ -33,8 +33,8 @@
 .bento a::after{content:"";position:absolute;right:var(--p);top:calc(var(--p) + 6px);width:26px;height:18px;background:currentColor;clip-path:polygon(0 0,5% 0,5% 100%,0 100%,0 0,16% 0,16% 100%,24% 100%,24% 0,36% 0,36% 100%,48% 100%,48% 0,64% 0,64% 100%,100% 100%,100% 0);transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s var(--out)}
 .pic{position:relative;flex:1;margin:20px calc(-1*var(--p)) calc(-1*var(--p));transition:scale .9s var(--out);z-index:-1}
 @media(hover:hover){.bento a:hover::after{transform:none}.bento a:hover .pic{scale:1.03}}
-.js .bento>li[data-in]{opacity:1;transform:none;clip-path:inset(100% 0 0);transition:clip-path 1s var(--io) calc(var(--d,0)*110ms)}.js .bento>li[data-in].in{clip-path:inset(0)}
-.js .bento>li[data-in] :is(h2,h3,a>p){translate:0 34px;opacity:0;transition:translate .9s var(--out) calc(.45s + var(--d,0)*110ms),opacity .5s calc(.45s + var(--d,0)*110ms)}.js .bento>li[data-in].in :is(h2,h3,a>p){translate:0 0;opacity:1}
+.js .bento>li[data-in]{opacity:1;transform:none;clip-path:inset(0 0 100%);transition:clip-path .7s var(--out) calc(var(--d,0)*70ms)}.js .bento>li[data-in].in{clip-path:inset(0)}
+.js .bento>li[data-in] :is(h2,h3,a>p){translate:0 20px;opacity:0;transition:translate .7s var(--out) calc(.05s + var(--d,0)*70ms),opacity .3s calc(.05s + var(--d,0)*70ms)}.js .bento>li[data-in].in :is(h2,h3,a>p){translate:0 0;opacity:1}
 /* Every picture is a loop, and only runs while it is seen (.on) */
 .pic *{animation-play-state:paused!important}.pic.on *{animation-play-state:running!important}
 .map{position:absolute;inset:-130px 0 0;z-index:-1;overflow:hidden}.map>svg:first-child{mask-image:linear-gradient(#0000 12%,#000 52%);position:absolute;inset:-6%;width:112%;height:112%;fill:none;stroke:#f5f4f0;stroke-width:9;translate:calc(var(--mx,0)*-26px) calc(var(--my,0)*-26px);transition:translate .6s var(--out);animation:drift 16s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-14px,10px)}}
@@ -80,7 +80,7 @@
 .six .sl{position:absolute;inset:0;display:flex;z-index:-1}.six .sl b{flex:var(--f) 0 0;margin-right:-1px;background:var(--cobalt-ink);transform:scaleY(0);transform-origin:50% 100%;transition:transform .55s var(--out) calc(var(--n)*28ms)}.six li[data-side=r] .sl{flex-direction:row-reverse}
 .mini{display:flex;align-items:flex-end;gap:4px;height:54px}.mini b{width:calc(var(--f)*1.6px);height:100%;background:currentColor;transform:scaleY(var(--h));transform-origin:50% 100%;transition:transform .8s var(--out) calc(.3s + var(--d,0)*.11s + var(--n)*50ms)}.js .six li:not(.in) .mini b{transform:scaleY(0)}
 @media(hover:hover){.six li:hover,.six li:hover p{color:#fff}.six li:hover .sl b{transform:none}.six li:hover .mini b{transform:none;transition-delay:calc(var(--n)*35ms)}}
-.js .six li[data-in]{opacity:1;transform:none;clip-path:inset(100% 0 0);transition:clip-path .9s var(--io) calc(var(--d,0)*110ms),color .3s}.js .six li.in{clip-path:inset(0)}
+.js .six li[data-in]{opacity:1;transform:none;clip-path:inset(0 0 100%);transition:clip-path .7s var(--out) calc(var(--d,0)*70ms),color .3s}.js .six li.in{clip-path:inset(0)}
 .duo{display:grid;grid-template-columns:1fr 1fr}.duo section{padding:clamp(56px,10svh,110px) var(--pad);background:var(--obsidian);color:var(--alabaster)}.duo section+section{background:var(--cobalt-ink)}.duo h2{font-size:clamp(1.9rem,3.4vw,3.2rem);letter-spacing:-.05em;line-height:1;margin-bottom:34px}.duo li{display:flex;gap:16px;align-items:flex-start;padding:12px 0;font-size:clamp(1.1rem,1.5vw,1.35rem);font-weight:500;letter-spacing:-.02em;line-height:1.35}
 .duo svg{flex:none;fill:none;stroke:var(--cobalt-lit);stroke-width:3;stroke-dasharray:1;stroke-dashoffset:0;transition:stroke-dashoffset .7s var(--io) calc(.25s + var(--d,0)*80ms)}.duo section+section svg{stroke:#fff}.js .duo li:not(.in) svg{stroke-dashoffset:1}
 .asked{background:var(--aegean);color:var(--alabaster);padding:clamp(80px,14svh,150px) var(--pad)}.asked>*{max-width:1320px;margin-inline:auto}.asked ul{display:grid;gap:12px;margin-top:clamp(32px,6svh,60px)}.asked li{display:flex;align-items:center;gap:18px;width:fit-content;max-width:100%;padding:18px 34px 18px 24px;border-radius:44px;background:#fff;color:#16171a;font-size:clamp(1.15rem,2.4vw,2.1rem);font-weight:500;letter-spacing:-.035em;line-height:1.15}.asked li svg{flex:none;color:#9aa0a6}.asked li:nth-child(2){margin-left:clamp(0px,8vw,120px)}.asked li:nth-child(3){margin-left:clamp(0px,16vw,240px)}
@@ -113,3 +113,17 @@
 .rest{display:flex;align-items:center;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;margin-top:4px;padding:24px clamp(18px,2vw,28px);background:var(--obsidian);color:var(--alabaster)}.rest p{font-size:clamp(1.15rem,1.6vw,1.45rem);font-weight:500;letter-spacing:-.03em;line-height:1.25}.rest .btn{background:var(--cobalt-ink);color:#fff}
 @media(max-width:560px){.rest .btn{width:100%}}@media(prefers-reduced-motion:reduce){.shut i::after{display:none}}
 :is(.c1,.c4,.c6) .ais i{background:var(--alabaster);color:var(--obsidian)}
+
+/* ---------- Clearer, calmer, easier to press ---------- */
+.spread{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:22px}.spread dt{font-size:15px;opacity:.8}.spread dd{font-weight:600;font-size:clamp(1.15rem,1.6vw,1.45rem);letter-spacing:-.03em}.spread b{margin-left:.45em;font-variant-numeric:tabular-nums}
+.count{display:flex;align-items:center;gap:.35em;margin-top:12px;font-weight:500;font-variant-numeric:tabular-nums}.count .tlink{margin-left:18px}
+.sent{outline:0;overflow-wrap:anywhere}
+/* A mistake in a form is warm, so it cannot be taken for the blue of the field in use */
+.fld .e{color:#ffb4a6;font-size:15px;font-weight:600}.fld:has(.e)::before,.fld:has(.e)::after{display:none}.form .fld :is(input,textarea)[aria-invalid=true]{box-shadow:inset 0 0 0 3px #ff8f7c}
+/* The question a visitor came for is on screen sooner: this is the third time the page offers the form */
+@media(max-width:900px){.scan[data-phase=idle]{min-height:0;padding-block:72px 130px}
+  .crumb{gap:0 8px;margin-bottom:14px!important}.crumb>span{display:inline-flex;align-items:center;gap:6px;min-height:44px}.crumb a{display:inline-flex;align-items:center;min-height:44px}
+  .logo,.read a,.tools .tlink,.acts .tlink,.sim .tlink,.count .tlink{min-height:44px;align-items:center}.read a{display:flex}.small a{padding-block:12px}
+  .fxl .shut:nth-last-child(-n+2){display:none}}
+/* The thinnest bar stands at the very edge of a phone, so its number starts there instead of centring over it */
+@media(max-width:900px){.ab span:first-child>em{left:5px;right:auto;width:max-content}}

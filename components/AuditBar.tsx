@@ -25,7 +25,7 @@ export function AuditBar({ busy, onRun, value }: { busy?: boolean; onRun?: (url:
     <form className="ask" action="/" method="get" onSubmit={submit} noValidate>
       <div className="row">
         <label htmlFor={id}>Your website address</label>
-        <input ref={field} id={id} name="audit" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="yourcompany.com" key={value} defaultValue={value} aria-invalid={!!err} aria-describedby={`${id}e`} onInput={() => err && setErr("")} />
+        <input ref={field} id={id} name="audit" type="text" inputMode="url" enterKeyHint="go" autoComplete="url" autoCapitalize="none" spellCheck={false} placeholder="yourcompany.com" key={value} defaultValue={value} aria-invalid={!!err} aria-describedby={`${id}e`} onInput={() => err && setErr("")} />
         <button className="btn" disabled={busy}><Slats />{busy ? "Auditing" : "Get my free audit"}<ArrowRight size={18} weight="bold" aria-hidden="true" /></button>
       </div>
       <p className="err" id={`${id}e`} role="alert">{err}</p>

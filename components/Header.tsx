@@ -28,9 +28,11 @@ export function Header() {
     if (!open) return;
     bar.current!.dataset.tone = "dark";
     document.body.style.overflow = "hidden";
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); bar.current!.querySelector<HTMLElement>(".burger")!.focus(); } };
+    // Nothing behind the menu can be reached while it covers the page.
+    const under = [...document.querySelectorAll<HTMLElement>("main, .foot")]; under.forEach((u) => (u.inert = true));
     addEventListener("keydown", esc);
-    return () => { document.body.style.overflow = ""; removeEventListener("keydown", esc); };
+    return () => { under.forEach((u) => (u.inert = false)); document.body.style.overflow = ""; removeEventListener("keydown", esc); };
   }, [open]);
   const on = (h: string) => (path.startsWith(h) ? ("page" as const) : undefined);
   return (

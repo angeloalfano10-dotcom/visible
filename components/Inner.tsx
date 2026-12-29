@@ -11,7 +11,7 @@ export function Inner({ children }: { children: ReactNode }) {
   return <div className="inner" data-tone="light">{children}</div>;
 }
 /** `kind` or `asks` picks the moving picture beside the headline. */
-export function PageHead({ trail, h1, answer, kind, asks, cta = true }: { trail: [string, string][]; h1: string; answer?: string; kind?: string; asks?: string[]; cta?: boolean }) {
+export function PageHead({ trail, h1, answer, kind, asks, cta = true, home }: { trail: [string, string][]; h1: string; answer?: string; kind?: string; asks?: string[]; cta?: boolean; home?: boolean }) {
   return (
     <header className="top dark" data-tone="dark">
       <div className="tones" aria-hidden="true">{cols}</div>
@@ -19,6 +19,7 @@ export function PageHead({ trail, h1, answer, kind, asks, cta = true }: { trail:
         <nav className="crumb" aria-label="Breadcrumb">{trail.map(([t, h], i) => i < trail.length - 1 ? <span key={h}><Link href={h}>{t}</Link> /</span> : <span key={h} aria-current="page">{t}</span>)}</nav>
         <h1><Weight now>{h1}</Weight></h1>
         {answer && <p className="answer">{answer}</p>}
+        {home && <Link className="btn" href="/"><Slats />Go to the home page</Link>}
         {cta && <a className="btn" href="#check"><Slats />Get my free audit<ArrowDown size={18} weight="bold" aria-hidden="true" /></a>}
       </div>
       <div className="show"><Art kind={kind} asks={asks} /></div>

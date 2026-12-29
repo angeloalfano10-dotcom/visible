@@ -21,7 +21,7 @@ export function Curtain() {
       e.preventDefault(); e.stopPropagation();
       const d = el.current!; d.dataset.s = "shut";
       router.prefetch(a.pathname);
-      setTimeout(() => router.push(a.pathname + a.search + a.hash), 520);
+      setTimeout(() => router.push(a.pathname + a.search + a.hash), 380);
       // Never leave the screen covered if the new page does not come.
       wait.current = window.setTimeout(() => { d.dataset.s = ""; }, 6000);
     };

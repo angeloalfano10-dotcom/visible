@@ -47,6 +47,14 @@ const headline = (r: Report) => {
   return r.score >= 85 ? `${r.facts.host} has a strong base. Growth now depends on content and reputation.` : `${r.facts.host} can be read. Several gaps still cost it visibility.`;
 };
 
+/** The best and worst of the seven parts in words, because the bars alone do not say what they are. */
+const spread = (r: Report) => {
+  const s = r.categories.map((c) => ({ n: CATEGORIES.find((x) => x.id === c.id)!.name, v: c.score })).sort((a, b) => a.v - b.v), low = s[0], top = s[s.length - 1];
+  return low.v === top.v ? null : <dl className="spread"><div><dt>Weakest</dt><dd>{low.n}<b>{low.v}</b></dd></div><div><dt>Strongest</dt><dd>{top.n}<b>{top.v}</b></dd></div></dl>;
+};
+/** The last audit in this tab, so a refresh or a visit to another page does not lose it. */
+const KEEP = "visible:audit";
+
 export function Audit() {
   const root = useRef<HTMLElement>(null), rep = useRef<HTMLDivElement>(null), ctl = useRef<AbortController | null>(null);
   const [phase, setPhase] = useState<"idle" | "run" | "done">("idle");
@@ -98,8 +106,15 @@ export function Audit() {
     addEventListener("visible:audit", on);
     const q = new URLSearchParams(location.search).get("audit");
     if (q) { history.replaceState(null, "", "/#audit"); run(q); }
+    else try {
+      const k = JSON.parse(sessionStorage.getItem(KEEP) ?? "null") as { url: string; report: Report; ai: AiReport | null } | null;
+      if (k?.report) { setUrl(k.url); setReport(k.report); setAi(k.ai); setPicks(startingPicks(k.report.checks)); setPhase("done"); }
+    } catch { /* Storage is off, or holds an old shape. The empty form is a fine start. */ }
     return () => { removeEventListener("visible:audit", on); };
   }, [run]);
+
+  useEffect(() => { if (report) try { sessionStorage.setItem(KEEP, JSON.stringify({ url, report, ai })); } catch { /* Private windows can refuse. */ } }, [report, ai, url]);
+  const clear = () => { ctl.current?.abort(); try { sessionStorage.removeItem(KEEP); } catch { /* As above. */ } setReport(null); setPhase("idle"); setAi(null); setAiState(""); };
 
   const live = (id: CategoryId) => {
     if (report) return report.categories.find((c) => c.id === id)!.score / 100;
@@ -122,7 +137,7 @@ export function Audit() {
   // While it reads and after, the seven bars stand at this website's scores.
   const bars = CATEGORIES.map((c, i) => {
     const n = live(c.id) ?? 0;
-    return <span key={c.id} data-on={n > 0} style={{ left: `${BAND_X[i]}%`, width: `${BAND_W[i]}%`, "--h": Math.max(0.02, n) } as CSSProperties}><b />{report && <em>{Math.round(n * 100)}</em>}</span>;
+    return <span key={c.id} title={c.name} data-on={n > 0} style={{ left: `${BAND_X[i]}%`, width: `${BAND_W[i]}%`, "--h": Math.max(0.02, n) } as CSSProperties}><b />{report && <em><span className="vh">{c.name}: </span>{Math.round(n * 100)}</em>}</span>;
   });
 
   return (
@@ -130,13 +145,13 @@ export function Audit() {
       <div className="scan cobalt" data-tone="cobalt" data-phase={phase}>
         {phase !== "idle" && <div className="ab" role="group" aria-label="The seven parts of the audit">{bars}</div>}
         <div className="hd">
-          {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2>{report.example && <p className="lead">This is an example. The company and its numbers are made up.</p>}</>
-            : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p></>
+          {report ? <><p className="score"><span className="vh">Score: </span><Count to={report.score} /><span className="of">/100</span></p><h2>{headline(report)}</h2>{spread(report)}{report.example && <p className="lead">This is an example. The company and its numbers are made up.</p>}</>
+            : phase === "run" ? <><h2 className="h2">Reading {url.replace(/^https?:\/\//, "")}</h2><p className="lead" role="status">{step}</p><p className="count"><b>{Math.min(log.length, TESTS)}</b> of {TESTS} tests done<button type="button" className="tlink" onClick={clear}>Stop</button></p></>
             : <><h2 className="h2"><Weight>How visible are you?</Weight></h2><p className="lead">Type your website. We run {TESTS} tests and show you your score and your three biggest fixes. Free.</p></>}
         </div>
         <div className="ft">
           {phase === "run" && <ul className="feed" aria-hidden="true">{log.slice(-7).map((l) => <li key={log.indexOf(l)}><Icon s={l.status} /><span>{l.text}<small>{l.evidence}</small></span></li>)}</ul>}
-          {report ? <div className="acts"><a className="btn" href="#fixes"><Slats />See what to fix</a><button className="tlink" onClick={() => { setReport(null); setPhase("idle"); setAi(null); }}>Test another website</button></div>
+          {report ? <div className="acts"><a className="btn" href="#fixes"><Slats />See what to fix</a><button className="tlink" onClick={clear}>Test another website</button></div>
             : phase === "idle" && <AuditBar onRun={run} value={url} />}{err && <p className="err" role="alert">{err}</p>}
         </div>
         {phase === "idle" && <Keys />}
