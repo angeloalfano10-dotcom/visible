@@ -187,12 +187,12 @@ export function Audit() {
           <div>
             <h3 className="h2">{shut ? "Want the rest of this?" : "Want us to fix this?"}</h3>
             {picks.size > 0 && <p className="jump" aria-label={`Score today ${report.score}, after ${many}: ${goal}`}><span>{report.score}</span><i style={{ "--v": goal / 100 } as CSSProperties} aria-hidden="true" /><strong>{goal}</strong></p>}
-            {shut > 0 ? <><p className="lead">Email us, let&rsquo;s talk. We go through your full audit with you, and tell you what it costs to fix.</p>
+            {shut > 0 ? <><p className="lead">Ask for a free 15-minute review. We walk through one real customer journey on your website with you, from search to enquiry.</p>
               <ul className="want" aria-label="What is in the full audit">{[`${shut} more ${shut === 1 ? "fix" : "fixes"}, with the steps for each`, "What every AI crawler meets on your website", "A check of each page we opened"].map((t) => <li key={t}><LockSimple size={18} weight="fill" aria-hidden="true" />{t}</li>)}</ul></>
             : <><p className="lead">{picks.size ? `Your score today, and after the ${many} you picked. Send us the audit. We reply with a plan and a price.` : "Send us the audit. We reply with what we would do first, and what it costs."}</p>
             {chosen.length > 0 && <ul className="want" aria-label="Problems you picked">{chosen.slice(0, 6).map((c) => <li key={c.id}><Minus size={18} weight="bold" aria-hidden="true" />{c.title}</li>)}{chosen.length > 6 && <li>and {chosen.length - 6} more</li>}</ul>}</>}
           </div>
-          <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label={shut ? "Email us" : "Get my plan and price"} />
+          <LeadForm {...(report.example ? {} : { website: report.facts.finalUrl, score: report.score, fixes: chosen.map((c) => c.title) })} label={shut ? "Ask for my 15-minute review" : "Get my plan and price"} />
         </div></div>
         <div className="nudge cobalt" data-on={bar} inert={!bar}><p><b>{report.score}</b>{goal > report.score && <> to <b>{goal}</b> with {many}</>}</p><a className="btn" href="#fix"><Slats />{shut ? "Get the rest" : "Have us fix it"}</a></div>
       </div>}

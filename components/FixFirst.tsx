@@ -36,7 +36,7 @@ export function FixFirst({ report, picks, onPicks }: { report: Report; picks: Re
               <details><summary><Icon s={c.status} /><span>{c.title}<small>{CATEGORIES.find((x) => x.id === c.category)!.name}</small></span><strong>+{worth < 1 ? worth.toFixed(1) : Math.round(worth)}<span className="vh"> points</span></strong><Plus size={18} weight="bold" aria-hidden="true" /></summary>
                 <dl><div><dt>What we found</dt><dd className="ev">{c.evidence}</dd></div>{c.why && <div><dt>Why it matters</dt><dd>{c.why}</dd></div>}{c.fix && <div><dt>How to fix it</dt><dd>{c.fix}</dd></div>}{c.code && <Code text={c.code} />}</dl></details>
             </li>))}{shut.slice(0, 5).map(({ c, worth }, i) => <li key={c.id} className="shut" aria-hidden="true" data-on={picks.has(c.id)}><span className="key"><LockSimple size={20} weight="fill" /></span><p><i style={{ "--w": `${[74, 58, 82, 64, 70][i]}%`, "--n": i } as CSSProperties} /><small>{CATEGORIES.find((x) => x.id === c.category)!.name}</small></p><strong>+{worth < 1 ? worth.toFixed(1) : Math.round(worth)}</strong></li>)}</ul>
-          {shut.length > 0 && <div className="rest"><p><b>{shut.length} more {shut.length === 1 ? "fix" : "fixes"}.</b> Want the rest of this?</p><a className="btn" href="#fix"><Slats />Email us, let&rsquo;s talk</a></div>}
+          {shut.length > 0 && <div className="rest"><p><b>{shut.length} more {shut.length === 1 ? "fix" : "fixes"}.</b> Want the rest of this?</p><a className="btn" href="#fix"><Slats />Get a 15-minute review</a></div>}
           {!report.locked && list.length > 8 && !all && <button className="btn line more" onClick={() => setAll(true)}>Show all {list.length}</button>}
         </div>
       </div>
