@@ -6,7 +6,7 @@ export const site = {
   description: "Visible is a search agency in Limassol, Cyprus. It does SEO and generative engine optimisation (GEO), so companies rank in Google and get cited by AI engines.",
   city: "Limassol",
   country: "Cyprus",
-  email: "",
+  email: "angelo@visible.services",
   phone: "",
   street: "",
   postcode: "",
