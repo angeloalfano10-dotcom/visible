@@ -291,6 +291,48 @@ export const guides: Guide[] = [
     faqs: [{ q: "How long should an SEO contract be?", a: "Long enough to see work crawled and ranked, which usually takes several months, with a clear exit. Be wary of a year with no way out." }, { q: "Can we do SEO ourselves?", a: "Partly. Your team can keep the Google Business Profile current, collect reviews and write down what it knows. Outside help earns its cost on technical work, planning and coverage." }],
     links: ["technical-seo", "local-seo", "measurement"],
   },
+  {
+    slug: "seo-cost-in-cyprus", title: "How Much Does SEO Cost in Cyprus?", h1: "How much does SEO cost in Cyprus?", minutes: 3,
+    description: "What decides the price of SEO in Cyprus, what a quote should list, and the offers to avoid. Read this before you compare SEO companies.",
+    answer: "SEO prices in Cyprus depend on three things: how many pages matter to your sales, how strong your competitors are and how much your own team can do. Two quotes are only comparable when each one lists the work. Ask for a written scope and a fixed price before anything starts.",
+    sections: [
+      { h: "What changes the price?", p: ["A local business with a few services needs far less work than a company selling abroad in several languages."], list: ["Size: the number of services, places and languages that need their own pages.", "Competition: how good the pages already ranking for your searches are.", "Condition: whether your site has faults that stop Google reading it.", "Your own time: who writes, who checks facts and who makes changes to the site."] },
+      { h: "What should an SEO quote include?", p: ["A monthly fee on its own tells you nothing. Ask for these in writing."], list: ["The pages and fixes that come first, and why", "Who writes the content and who approves it", "How links and mentions are earned", "What the monthly report shows", "Who owns the accounts and the pages", "How to end the contract"] },
+      { h: "Which offers should you avoid?", p: ["A guaranteed first place is not something anyone can sell. Google states that no one can guarantee a number one ranking. Be careful with packages that promise a set number of links each month, because paid links that pass ranking credit break Google's spam rules."] },
+      { h: "How do you know it is worth it?", p: ["Count enquiries, not only rankings. Agree before the start what a good enquiry is, then compare the cost of each one with what you pay for enquiries from ads."] },
+    ],
+    sources: [{ t: "Google Search Central: do you need an SEO?", u: "https://developers.google.com/search/docs/fundamentals/do-i-need-seo" }],
+    faqs: [{ q: "How much does Visible charge?", a: "Visible gives a fixed price in writing before any work begins. The audit that comes first is free." }, { q: "Is cheap SEO worth it?", a: "Only if you can see the work. A low fee that buys automated reports or bought links can cost more to undo than it saved." }],
+    links: ["technical-seo", "content-strategy", "measurement"],
+  },
+  {
+    slug: "local-seo-cyprus-google-maps", title: "Local SEO in Cyprus: Rank on Google Maps", h1: "Local SEO in Cyprus: how to rank on Google Maps", minutes: 4,
+    description: "How businesses in Limassol, Nicosia, Larnaca and Paphos can show up on Google Maps: profile, reviews, listings and location pages.",
+    answer: "To rank on Google Maps in Cyprus, verify your Google Business Profile, fill in every detail, choose the most specific category, collect genuine reviews and reply to them. Google ranks local results mainly on relevance, distance and prominence, and nobody can pay for a better local position.",
+    sections: [
+      { h: "What decides your place on the map?", p: ["Google names three factors. Relevance is how well your profile matches the search. Distance is how far you are from the person searching. Prominence is how well known you are, which includes links to your site and reviews."] },
+      { h: "What should your profile contain?", p: ["Complete information helps Google match you to searches."], list: ["The same business name, address and phone number you use everywhere else", "The most specific main category for what you sell", "Opening hours, including holidays", "Each service you offer", "Real photos of your premises and work"] },
+      { h: "How do reviews help?", p: ["Ask every customer in the same simple way, and answer each review, including the poor ones. Do not buy reviews or offer anything in return for them, which breaks Google's rules."] },
+      { h: "Do you need a page for each city?", p: ["Only for places you really serve, and only with something true to say about your work there: who you serve, how you reach them and what it costs. Pages that repeat one text with the city name changed can be treated as spam."] },
+      { h: "Which language should you use?", p: ["The one your customers search in. In Limassol that is often English, Greek or Russian. A Paphos business selling to visitors and a Nicosia firm selling to local companies may need different pages."] },
+    ],
+    sources: [{ t: "Google Business Profile Help: how to improve your local ranking on Google", u: "https://support.google.com/business/answer/7091" }],
+    faqs: [{ q: "Can I pay Google to rank higher on Maps?", a: "No. Google states there is no way to request or pay for a better local ranking. Ads are separate and are marked as ads." }, { q: "Can a business with no shop appear on Maps?", a: "It needs to meet customers in person, at its premises or theirs. An online-only business is not eligible for a Business Profile." }],
+    links: ["local-seo", "conversion", "digital-pr"],
+  },
+  {
+    slug: "greek-english-russian-seo", title: "Greek, English and Russian SEO in Cyprus", h1: "SEO in Greek, English and Russian for Cyprus", minutes: 3,
+    description: "Which languages your Cyprus website needs, how to set up Greek, English and Russian pages so Google shows the right one, and what to avoid.",
+    answer: "A Cyprus website needs a language only if buyers use it. Give each language its own address, write it for those readers instead of relying on machine translation, and tell Google which pages are versions of each other with hreflang. Start with the language that already brings customers.",
+    sections: [
+      { h: "Which languages do you need?", p: ["Look at your past customers, your enquiries and the searches in Google Search Console. A developer selling to overseas buyers, a clinic serving local families and a software company selling worldwide will each get a different answer."] },
+      { h: "How should the pages be set up?", p: ["Google advises a separate address for each language version, not one address that changes with a cookie or browser setting."], list: ["One folder per language, such as /el/ and /ru/", "Each page written fully in one language", "hreflang links between the versions of a page", "A visible way to switch language"] },
+      { h: "Should you translate or write again?", p: ["People in different languages often ask different questions. Start from what each group searches for, then write the page. A fluent reader should check every page before it is published."] },
+    ],
+    sources: [{ t: "Google Search Central: managing multi-regional and multilingual sites", u: "https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites" }],
+    faqs: [{ q: "Is English enough in Cyprus?", a: "It can be, if your buyers search in English. If local customers search in Greek, an English page will usually miss them." }, { q: "Can I use automatic translation?", a: "Use it as a draft at most. Publishing many unchecked machine translations adds pages that help nobody." }],
+    links: ["content-strategy", "technical-seo", "local-seo"],
+  },
 ];
 
 export const homeFaqs: Faq[] = [
@@ -305,3 +347,25 @@ export const homeFaqs: Faq[] = [
   { q: "Do you work with regulated companies?", a: "Yes. For CySEC-regulated firms and other supervised sectors, your compliance team approves each page before it is published." },
 ];
 export const bySlug = <T extends { slug: string }>(xs: T[], slug: string) => xs.find((x) => x.slug === slug);
+
+/** The page for people who search "SEO Cyprus". */
+export const cyprus = {
+  slug: "seo-cyprus", title: "SEO Services in Cyprus", h1: "SEO services in Cyprus", updated: "2026-12-30",
+  description: "SEO company in Limassol for businesses across Cyprus: technical SEO, local SEO, content, link building and AI search. Free website audit.",
+  answer: "SEO in Cyprus is the work of getting a company found when buyers here or abroad search for what it sells, on Google, on Google Maps and in AI answers. Visible is an SEO company in Limassol that does that work for businesses across the island, at a fixed price agreed in writing.",
+  sections: [
+    { h: "What do our SEO services include?", p: ["Most companies need two or three of these. A free SEO audit shows which."], list: ["Technical SEO: crawling, indexing, speed and structured data", "Local SEO: Google Business Profile, Google Maps and Cyprus directories", "SEO content writing: pages that answer what buyers ask", "Link building through digital PR, with no bought links", "AI SEO (GEO): being named by ChatGPT, Gemini and Perplexity", "Conversion: turning search visitors into enquiries", "SEO reporting: enquiries and cost per lead, every month"] },
+    { h: "Where in Cyprus do we work?", p: ["We are based in Limassol and take on businesses in Nicosia, Larnaca, Paphos, Famagusta and the rest of the island. The work and the reports are handled in writing, so where you are does not slow it down.", "For local searches, your own location still counts. A Nicosia clinic and a Paphos hotel need different pages, listings and reviews."] },
+    { h: "Who is it for?", p: ["Companies whose customers look them up before buying: property developers and estate agencies, CySEC-regulated fintech and forex firms, shipping and maritime companies, hotels and restaurants, B2B software companies, and local service businesses that want to show on the map."] },
+    { h: "Which languages do your customers search in?", p: ["Cyprus buyers search in Greek, English and Russian. Each language that matters gets its own pages, so Google can show the right one."] },
+    { h: "How does it work?", p: ["It runs in three steps."], list: ["Send us your website, or run the free audit.", "We reply with a plan and a fixed price.", "We do the work and report every month."] },
+    { h: "Can you get us to number one on Google?", p: ["No company can promise that, and Google says so. What we can do is fix what holds your site back, publish better answers than the pages now ranking, earn real mentions and show you each month what changed."] },
+  ],
+  faqs: [
+    { q: "What does an SEO company in Cyprus do?", a: "It makes your website readable to search engines, writes the pages buyers are searching for, keeps your map listing accurate, earns links and mentions from trusted sites and reports the enquiries that result." },
+    { q: "How much do SEO services cost in Cyprus?", a: "It depends on how many pages matter, how strong your competitors are and how much your own team can do. Visible gives a fixed price in writing before any work begins." },
+    { q: "How long before SEO brings results?", a: "Technical fixes can count within weeks. New content and reputation usually need several months." },
+    { q: "Do you work outside Limassol?", a: "Yes. We take on businesses across Cyprus, including Nicosia, Larnaca and Paphos, and with Cyprus companies that sell abroad." },
+    { q: "Is there a free SEO audit?", a: "Yes. It runs 45 tests on your website while you watch and shows your score and your 3 biggest fixes, with no account and no email address." },
+  ],
+};

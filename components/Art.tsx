@@ -21,6 +21,9 @@ const PICS = {
   "seo-vs-geo": () => <div className="vs"><ol><li /><li /><li /></ol><div><b /><b /><b /><b /></div></div>,
   "how-to-get-cited-by-chatgpt": () => <div className="chat"><p>Who should I call?</p><i /><div><b /><strong>Your company</strong><b /><b /></div></div>,
   "how-to-choose-an-seo-agency-in-cyprus": () => <List scan of={["Fixed price", "Monthly report", "Honest answers"]} />,
+  "seo-cost-in-cyprus": () => <List scan of={["Pages that matter", "Competitors", "Your team's time"]} />,
+  "local-seo-cyprus-google-maps": () => <List of={["Limassol", "Nicosia", "Larnaca", "Paphos"]} />,
+  "greek-english-russian-seo": () => <List of={["Ελληνικά", "English", "Русский"]} />,
   privacy: () => <List scan of={["No ad cookies", "No tracking", "Never sold"]} />,
 };
 /** `asks` draws the search box instead, typing what those customers search for. */
