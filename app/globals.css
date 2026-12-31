@@ -48,7 +48,7 @@ main{position:relative;z-index:var(--z-main)}
 .js .wt.near i{animation:none;font-weight:calc(600 + 200*var(--p,0));opacity:1}
 
 /* Entrances */
-.js [data-in]:not(.wt){opacity:0;transform:translateY(22px);transition:opacity .7s ease-out,transform .9s var(--out);transition-delay:calc(var(--d,0)*80ms)}
+.js [data-in]:not(.wt){opacity:0;transform:translateY(16px);transition:opacity .35s ease-out,transform .5s var(--out);transition-delay:calc(var(--d,0)*45ms)}
 .js [data-in].in:not(.wt){opacity:1;transform:none}
 
 /* Buttons: seven slats fill from the edge the pointer came in by */
@@ -86,10 +86,10 @@ main{position:relative;z-index:var(--z-main)}
 .burger b:nth-child(1){width:2px;transform:scaleY(.4)}.burger b:nth-child(2){width:3px;transform:scaleY(.6)}.burger b:nth-child(3){width:5px;transform:scaleY(.8)}.burger b:nth-child(4){width:7px}
 .burger[aria-expanded=true] b{transform:scaleY(1)}.burger[aria-expanded=true] b:nth-child(4){transform:scaleY(.4)}.burger[aria-expanded=true] b:nth-child(3){transform:scaleY(.6)}
 .sheet{position:fixed;inset:0;z-index:calc(var(--z-head) - 1);display:grid;align-content:end;padding:96px var(--pad) 40px;color:var(--alabaster);visibility:hidden;transition:visibility 0s .5s}
-.sheet .cols{position:absolute;inset:0;display:flex}.sheet .cols b{flex:var(--f) 0 0;margin-right:-1px;background:var(--obsidian);transform:scaleY(0);transform-origin:50% 0;transition:transform .5s var(--io);transition-delay:calc(var(--n)*25ms)}
+.sheet .cols{position:absolute;inset:0;display:flex}.sheet .cols b{flex:var(--f) 0 0;margin-right:-1px;background:var(--obsidian);transform:scaleY(0);transform-origin:50% 0;transition:transform .28s var(--out);transition-delay:calc(var(--n)*12ms)}
 .sheet[data-open=true]{visibility:visible;transition:none}.sheet[data-open=true] .cols b{transform:none}
 .sheet a{position:relative;font-size:clamp(2rem,10vw,3.2rem);font-weight:600;letter-spacing:-.04em;line-height:1.35;opacity:0;transform:translateY(14px);transition:opacity .3s,transform .5s var(--out)}
-.sheet[data-open=true] a{opacity:1;transform:none;transition-delay:calc(260ms + var(--n)*50ms)}
+.sheet[data-open=true] a{opacity:1;transform:none;transition-delay:calc(100ms + var(--n)*30ms)}
 @media(max-width:900px){.head nav,.head .btn{display:none}.burger{display:grid;margin-left:auto}}
 
 /* Glyph */
@@ -491,8 +491,11 @@ button.m[aria-pressed=true] .lab{color:var(--accent)}@media(hover:hover){button.
 @media print{.dock{display:none}}
 
 /* A new page rises into place as the bars leave it */
-@media(prefers-reduced-motion:no-preference){body:has(.curtain[data-s=open]) main{animation:arrive .75s var(--out) both}@keyframes arrive{from{opacity:0;translate:0 28px}}
+@media(prefers-reduced-motion:no-preference){body:has(.curtain[data-s=open]) main{animation:arrive .45s var(--out) both}@keyframes arrive{from{opacity:0;translate:0 28px}}
 .scan:is([data-phase=run],[data-phase=done]) :is(.hd,.ft)>*{animation:arrive .6s var(--out) backwards}.scan[data-phase=done] .hd>:nth-child(2){animation-delay:.12s}.scan[data-phase=done] .hd>:nth-child(3){animation-delay:.2s}}
-.curtain[data-s=shut] b{transition:transform .36s cubic-bezier(.76,0,.24,1) calc(var(--n)*14ms);will-change:transform}
-.curtain[data-s=open] b{animation:away .55s cubic-bezier(.76,0,.24,1) calc(var(--n)*18ms) both;will-change:transform}
+.curtain[data-s=shut] b{transition:transform .22s cubic-bezier(.77,0,.175,1) calc(var(--n)*8ms);will-change:transform}
+.curtain[data-s=open] b{animation:away .3s cubic-bezier(.77,0,.175,1) calc(var(--n)*10ms) both;will-change:transform}
 .form [role=alert] .tlink{width:fit-content}
+
+/* Anything pressed answers at once */
+:is(.btn,.next,.dock>a,.burger,.peek):active{scale:.97}

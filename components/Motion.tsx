@@ -12,7 +12,7 @@ export function Motion() {
     import("lenis").then(({ default: Lenis }) => {
       if (dead) return;
       // Wheel scrolling is eased. On touch, Lenis keeps the phone's own momentum and handles jumps to sections.
-      const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, anchors: { duration: 1.4 }, autoRaf: true });
+      const lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.95, anchors: { duration: 0.9 }, autoRaf: true });
       scroll.lenis = lenis;
       stop = () => { scroll.lenis = null; lenis.destroy(); };
     });
