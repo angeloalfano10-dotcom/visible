@@ -3,6 +3,7 @@ import { Google_Sans, JetBrains_Mono, Plus_Jakarta_Sans, Roboto } from "next/fon
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { Curtain } from "@/components/Curtain";
+import { Dock } from "@/components/Dock";
 import { Header } from "@/components/Header";
 import { Motion } from "@/components/Motion";
 import { site } from "@/lib/site";
@@ -37,6 +38,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <Dock />
         <Motion />
       </body>
     </html>

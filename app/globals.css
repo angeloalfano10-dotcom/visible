@@ -481,3 +481,18 @@ button.m[aria-pressed=true] .lab{color:var(--accent)}@media(hover:hover){button.
 @media(max-width:900px){.chart em:nth-of-type(-n+2){left:var(--pad)!important;transform:translate(0,-6px)}}
 .types i{margin-right:-.3em}
 @media(prefers-reduced-motion:reduce){.ex{height:auto}.ex .pin{display:grid}.ex .chart{min-height:44svh}.ex .stps{min-height:0}.chart b{transform:none}}
+
+/* The phone's two ways in */
+.dock{display:none}
+@media(max-width:900px){.dock{position:fixed;left:0;right:0;bottom:0;z-index:19;display:grid;grid-template-columns:1fr 1.3fr;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));background:var(--obsidian);color:var(--alabaster);transform:translateY(102%);visibility:hidden;transition:transform .45s var(--io),visibility 0s .45s}
+.dock[data-on=true]{transform:none;visibility:visible;transition:transform .6s var(--out)}
+.dock>a{display:flex;align-items:center;justify-content:center;min-height:48px;font-weight:600;letter-spacing:-.015em}.dock>a:first-child{box-shadow:inset 0 0 0 1px #f5f4f04d}.dock .btn{display:inline-flex;min-height:48px;background:var(--alabaster);color:var(--obsidian)}
+.ab em{writing-mode:vertical-rl;rotate:180deg;width:max-content;margin-inline:auto;font-size:.8rem;line-height:1}}
+@media print{.dock{display:none}}
+
+/* A new page rises into place as the bars leave it */
+@media(prefers-reduced-motion:no-preference){body:has(.curtain[data-s=open]) main{animation:arrive .75s var(--out) both}@keyframes arrive{from{opacity:0;translate:0 28px}}
+.scan:is([data-phase=run],[data-phase=done]) :is(.hd,.ft)>*{animation:arrive .6s var(--out) backwards}.scan[data-phase=done] .hd>:nth-child(2){animation-delay:.12s}.scan[data-phase=done] .hd>:nth-child(3){animation-delay:.2s}}
+.curtain[data-s=shut] b{transition:transform .36s cubic-bezier(.76,0,.24,1) calc(var(--n)*14ms);will-change:transform}
+.curtain[data-s=open] b{animation:away .55s cubic-bezier(.76,0,.24,1) calc(var(--n)*18ms) both;will-change:transform}
+.form [role=alert] .tlink{width:fit-content}

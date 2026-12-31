@@ -20,7 +20,7 @@ export function Motion() {
   }, []);
 
   useEffect(() => {
-    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -3% 0px" });
     // The name at the very foot of the page can never rise past the line above, so it has its own.
     const low = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); low.disconnect(); } }), { threshold: 0.35 });
     const watch = (root: ParentNode) => root.querySelectorAll("[data-in]:not(.in)").forEach((el) => (el.matches(".giant") ? low : io).observe(el));
