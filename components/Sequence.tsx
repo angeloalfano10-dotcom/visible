@@ -141,7 +141,7 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
   /** Moves on to the next beat, for anyone who presses instead of scrolling. */
   const go = () => {
     const el = root.current!, len = el.offsetHeight - el.querySelector<HTMLElement>(".pin")!.offsetHeight, p = (-el.getBoundingClientRect().top / len - IN) / (1 - IN), to = stops().find((s) => s > p + 0.02) ?? 0.985, y = el.offsetTop + (IN + to * (1 - IN)) * len;
-    if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.8 + (to - p) * 5, easing: (t: number) => 1 - (1 - t) ** 2 }); else scrollTo({ top: y, behavior: "smooth" });
+    if (scroll.lenis) scroll.lenis.scrollTo(y, { duration: 0.5 + (to - p) * 3, easing: (t: number) => 1 - (1 - t) ** 2 }); else scrollTo({ top: y, behavior: "smooth" });
   };
   let bit = 0;
   const piece = (s: string) => { const d = { "--i": bit++ }; return s.startsWith("*") ? <span key={s} style={v(d)}><strong>{s.slice(1, s.lastIndexOf("*"))}</strong>{s.slice(s.lastIndexOf("*") + 1)}</span> : <span key={s} style={v(d)}>{s}</span>; };

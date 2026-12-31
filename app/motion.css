@@ -17,7 +17,7 @@
 
 /* ---------- Words ---------- */
 .wt{word-spacing:.09em}
-.js .wt:not(.now) i{display:inline-block;font-weight:600;opacity:0;transform:translateY(.55em) scaleY(.6);transform-origin:50% 100%;transition:opacity .35s,transform .8s var(--out);transition-delay:calc(var(--i)*22ms)}.js .wt.in:not(.now) i{font-weight:600;opacity:1;transform:none}
+.js .wt:not(.now) i{display:inline-block;font-weight:600;opacity:0;transform:translateY(.55em) scaleY(.6);transform-origin:50% 100%;transition:opacity .25s,transform .5s var(--out);transition-delay:calc(var(--i)*14ms)}.js .wt.in:not(.now) i{font-weight:600;opacity:1;transform:none}
 .ro{display:inline-block;overflow:hidden;line-height:1.4;vertical-align:bottom}.ro>span{display:block;text-shadow:0 1.4em currentColor;transition:transform .5s var(--out)}@media(hover:hover){a:hover>.ro>span{transform:translateY(-1.4em)}}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.lit span span{animation:lit linear both;animation-timeline:view();animation-range:cover 12% cover 42%}@keyframes lit{from{opacity:.14}to{opacity:1}}}}
 .lit{background:var(--alabaster);padding:clamp(80px,15svh,160px) var(--pad) clamp(20px,4svh,50px)}.lit p{max-width:1320px;margin-inline:auto;font-size:clamp(1.45rem,3vw,2.9rem);font-weight:500;line-height:1.25;letter-spacing:-.04em}.lit span span{display:inline-block}
@@ -33,8 +33,8 @@
 .bento a::after{content:"";position:absolute;right:var(--p);top:calc(var(--p) + 6px);width:26px;height:18px;background:currentColor;clip-path:polygon(0 0,5% 0,5% 100%,0 100%,0 0,16% 0,16% 100%,24% 100%,24% 0,36% 0,36% 100%,48% 100%,48% 0,64% 0,64% 100%,100% 100%,100% 0);transform:scaleY(0);transform-origin:50% 100%;transition:transform .5s var(--out)}
 .pic{position:relative;flex:1;margin:20px calc(-1*var(--p)) calc(-1*var(--p));transition:scale .9s var(--out);z-index:-1}
 @media(hover:hover){.bento a:hover::after{transform:none}.bento a:hover .pic{scale:1.03}}
-.js .bento>li[data-in]{opacity:1;transform:none;clip-path:inset(0 0 100%);transition:clip-path .7s var(--out) calc(var(--d,0)*70ms)}.js .bento>li[data-in].in{clip-path:inset(0)}
-.js .bento>li[data-in] :is(h2,h3,a>p){translate:0 20px;opacity:0;transition:translate .7s var(--out) calc(.05s + var(--d,0)*70ms),opacity .3s calc(.05s + var(--d,0)*70ms)}.js .bento>li[data-in].in :is(h2,h3,a>p){translate:0 0;opacity:1}
+.js .bento>li[data-in]{opacity:1;transform:none;clip-path:inset(0 0 100%);transition:clip-path .45s var(--out) calc(var(--d,0)*45ms)}.js .bento>li[data-in].in{clip-path:inset(0)}
+.js .bento>li[data-in] :is(h2,h3,a>p){translate:0 20px;opacity:0;transition:translate .45s var(--out) calc(var(--d,0)*45ms),opacity .25s calc(var(--d,0)*45ms)}.js .bento>li[data-in].in :is(h2,h3,a>p){translate:0 0;opacity:1}
 /* Every picture is a loop, and only runs while it is seen (.on) */
 .pic *{animation-play-state:paused!important}.pic.on *{animation-play-state:running!important}
 .map{position:absolute;inset:-130px 0 0;z-index:-1;overflow:hidden}.map>svg:first-child{mask-image:linear-gradient(#0000 12%,#000 52%);position:absolute;inset:-6%;width:112%;height:112%;fill:none;stroke:#f5f4f0;stroke-width:9;translate:calc(var(--mx,0)*-26px) calc(var(--my,0)*-26px);transition:translate .6s var(--out);animation:drift 16s ease-in-out infinite alternate}@keyframes drift{to{transform:translate(-14px,10px)}}
