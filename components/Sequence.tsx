@@ -86,8 +86,9 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
       el.toggleAttribute("data-lift", p > K.open[0]); el.toggleAttribute("data-landed", p > -0.03);
       if (!begun && p > -0.04) { begun = true; timer = window.setTimeout(key, 400); }
       const go = span(p, GO[0], GO[1]); if (go > 0.1 && c < QUERY.length) { clearTimeout(timer); setN((c = QUERY.length)); }
-      pin.style.setProperty("--go", go.toFixed(4)); el.toggleAttribute("data-open", at >= 0 && go < 0.3); el.toggleAttribute("data-found", go === 1);
-      if (go < 1) { pin.style.setProperty("--bx", `${((home[1].x - home[0].x) * go).toFixed(1)}px`); pin.style.setProperty("--dw", `${((home[1].w - home[0].w) * go).toFixed(1)}px`); pin.style.setProperty("--by", `${((home[1].y - home[0].y) * go).toFixed(1)}px`); }
+      const set = (k: string, val: string) => { for (const s of [scenes[0], scenes[1]]) if (s.style.getPropertyValue(k) !== val) s.style.setProperty(k, val); };
+      set("--go", go.toFixed(4)); el.toggleAttribute("data-open", at >= 0 && go < 0.3); el.toggleAttribute("data-found", go === 1);
+      if (go < 1) { set("--bx", `${((home[1].x - home[0].x) * go).toFixed(1)}px`); set("--dw", `${((home[1].w - home[0].w) * go).toFixed(1)}px`); set("--by", `${((home[1].y - home[0].y) * go).toFixed(1)}px`); }
       if (sent !== p >= SEND) { sent = !sent; el.toggleAttribute("data-sent", sent); }
       // One box glides through every hand-over. Only ChatGPT's own send drops it at once, as it does there.
       const [a, b, t] = p < 0 ? [5, 0, phone ? up : span(p, K.open[0], K.open[1])] : p < GLIDE[0] ? [0, 1, go] : p < SEND ? [1, 2, span(p, GLIDE[0], GLIDE[1])] : [3, 4, span(p, K.end[0], K.end[1])], A = home[a], B = home[b], m = (i: number, j: number) => i + (j - i) * t;
