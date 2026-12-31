@@ -18,7 +18,7 @@ const rob = Roboto({ subsets: ["latin"], variable: "--rob", display: "swap", pre
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "SEO and GEO Agency in Limassol, Cyprus | Visible", template: "%s | Visible" },
+  title: { default: "SEO Agency in Limassol, Cyprus for Google and AI | Visible", template: "%s | Visible" },
   description: site.description,
   applicationName: site.name,
   openGraph: { type: "website", siteName: site.name, locale: "en_GB" },

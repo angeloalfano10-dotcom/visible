@@ -294,7 +294,7 @@ export const guides: Guide[] = [
 ];
 
 export const homeFaqs: Faq[] = [
-  { q: "What does Visible do?", a: "Visible is a search agency in Limassol, Cyprus, that gets companies found and recommended on Google and by AI engines such as ChatGPT, Gemini and Perplexity. The aim is more customers. The work comes in 7 services, from technical SEO and local SEO to digital PR and measurement." },
+  { q: "What does Visible do?", a: "Visible is an SEO agency in Limassol, Cyprus, that gets companies found and recommended on Google and by AI engines such as ChatGPT, Gemini and Perplexity. The aim is more customers. The work comes in 7 services, from technical SEO and local SEO to digital PR and measurement." },
   { q: "How does a company get recommended by AI?", a: "Visible works on the 3 things an AI engine needs before it names a company: a website its crawler can read, clear facts worth quoting, and independent sources that confirm them. No agency can guarantee a mention, so we track the same buyer questions over time and report who gets named." },
   { q: "What is GEO?", a: "GEO stands for generative engine optimisation. It is the work of getting your company named or cited inside answers written by AI. SEO earns a place in a list. GEO earns a place in the answer." },
   { q: "How long does SEO take?", a: "Technical fixes can count within weeks, once Google crawls the page again. New content and authority usually need several months. We agree on early signs to watch, so you do not have to wait in the dark." },
