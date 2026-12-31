@@ -10,8 +10,8 @@ import { homeFaqs } from "@/lib/content";
 import { faqPage, orgRef, organization, webpage, website } from "@/lib/schema";
 import { site } from "@/lib/site";
 
-/** The five things people ask before they buy. */
-const faqs = ["What does it cost?", "How long does SEO take?", "Can you guarantee first place on Google?", "Is the audit really free?", "What is GEO?"].map((q) => homeFaqs.find((f) => f.q === q)!);
+/** What people ask before they buy. */
+const faqs = ["What does Visible do?", "How does a company get recommended by AI?", "Which companies is Visible for?", "What does it cost?", "How long does SEO take?", "Can you guarantee first place on Google?", "Is the audit really free?", "What is GEO?"].map((q) => homeFaqs.find((f) => f.q === q)!);
 const title = "SEO and GEO Agency in Limassol, Cyprus | Visible";
 const description = "Visible is an SEO and GEO agency in Limassol, Cyprus. Rank in Google and get cited by ChatGPT, Gemini and Perplexity. Start with a free live site audit.";
 export const metadata: Metadata = { title: { absolute: title }, description, alternates: { canonical: "/" }, openGraph: { title, description, url: "/" } };
@@ -20,7 +20,7 @@ export default function Home() {
   return (
     <>
       <JsonLd graph={[organization(), website(), webpage("/", title, description), faqPage("/", faqs), { "@type": "WebApplication", "@id": `${site.url}/#audit-tool`, name: "Visible website audit", url: `${site.url}/#audit`, applicationCategory: "BusinessApplication", operatingSystem: "Any", offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" }, provider: orgRef, description: "Free audit that reads a website live and runs live technical tests on crawl access, indexing, content, structure, AI answer readiness, trust and speed." }]} />
-      <Sequence form={<AuditBar />} title={<h1>Get found on Google and in ChatGPT.</h1>} lead="We improve your website and content, so customers find you first. See where you stand today, free.">
+      <Sequence form={<AuditBar />} title={<h1>Get found on Google and in ChatGPT.</h1>} lead="We get your company recommended online, so more customers find you. See where you stand today, free.">
         <h2>Would they find you?</h2>
         <p className="lead">Type your website. We test it live and show you what to fix first. Free.</p>
       </Sequence>

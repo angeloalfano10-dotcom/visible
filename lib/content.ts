@@ -294,12 +294,14 @@ export const guides: Guide[] = [
 ];
 
 export const homeFaqs: Faq[] = [
-  { q: "What does Visible do?", a: "Visible is a search agency in Limassol, Cyprus. We help companies rank in Google and get cited by AI engines such as ChatGPT, Gemini and Perplexity. The work covers technical SEO, content, local SEO, GEO, digital PR, conversion and measurement." },
+  { q: "What does Visible do?", a: "Visible is a search agency in Limassol, Cyprus, that gets companies found and recommended on Google and by AI engines such as ChatGPT, Gemini and Perplexity. The aim is more customers. The work comes in 7 services, from technical SEO and local SEO to digital PR and measurement." },
+  { q: "How does a company get recommended by AI?", a: "Visible works on the 3 things an AI engine needs before it names a company: a website its crawler can read, clear facts worth quoting, and independent sources that confirm them. No agency can guarantee a mention, so we track the same buyer questions over time and report who gets named." },
   { q: "What is GEO?", a: "GEO stands for generative engine optimisation. It is the work of getting your company named or cited inside answers written by AI. SEO earns a place in a list. GEO earns a place in the answer." },
   { q: "How long does SEO take?", a: "Technical fixes can count within weeks, once Google crawls the page again. New content and authority usually need several months. We agree on early signs to watch, so you do not have to wait in the dark." },
   { q: "Can you guarantee first place on Google?", a: "No. Google itself says no one can. We commit to the work, the evidence behind it and a monthly report that ties it to enquiries." },
-  { q: "What does it cost?", a: "It depends on how many pages matter, how strong your competitors are and how much your team can do. We start with an audit and send a written scope with a fixed price before any work begins." },
-  { q: "Is the audit really free?", a: "Yes. Enter an address to see your score and your three biggest fixes. You do not need an account or an email address. For the full report, write to us and we will go through it with you." },
+  { q: "What does it cost?", a: "Visible gives you a fixed price in writing before any work begins. The price depends on how many pages matter, how strong your competitors are and how much your own team can do. We start with an audit and send a written scope." },
+  { q: "Is the audit really free?", a: "The Visible audit is free and runs 45 tests on your website while you watch. It shows your score and your 3 biggest fixes, with no account and no email address. For the full report, write to us and we will go through it with you." },
+  { q: "Which companies is Visible for?", a: "Visible focuses on companies in 5 sectors: real estate, fintech and FX, shipping, hospitality and B2B software. People in Limassol search in 3 languages, English, Greek and Russian, and we plan for the ones your customers use." },
   { q: "Do you work with regulated companies?", a: "Yes. For CySEC-regulated firms and other supervised sectors, your compliance team approves each page before it is published." },
 ];
 export const bySlug = <T extends { slug: string }>(xs: T[], slug: string) => xs.find((x) => x.slug === slug);

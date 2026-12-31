@@ -10,7 +10,7 @@ export const organization = () => ({
   address: { "@type": "PostalAddress", addressLocality: site.city, addressCountry: "CY", ...(site.street && { streetAddress: site.street }), ...(site.postcode && { postalCode: site.postcode }) },
   areaServed: [{ "@type": "City", name: "Limassol" }, { "@type": "Country", name: "Cyprus" }],
   knowsAbout: ["Search engine optimisation", "Generative engine optimisation", "Technical SEO", "Local SEO", "Structured data", "Digital PR", "Conversion rate optimisation"],
-  ...(site.email && { email: site.email }), ...(site.phone && { telephone: site.phone }), ...(site.profiles.length && { sameAs: site.profiles }),
+  ...(site.email && { email: site.email, contactPoint: { "@type": "ContactPoint", contactType: "sales", email: site.email, availableLanguage: "en" } }), ...(site.phone && { telephone: site.phone }), ...(site.profiles.length && { sameAs: site.profiles }),
   hasOfferCatalog: { "@type": "OfferCatalog", name: "Search services", itemListElement: services.map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", "@id": `${abs(`/services/${s.slug}`)}#service`, name: s.name, url: abs(`/services/${s.slug}`) } })) },
 });
 export const website = () => ({ "@type": "WebSite", "@id": `${site.url}/#website`, url: site.url, name: site.name, publisher: { "@id": ORG }, inLanguage: "en" });
