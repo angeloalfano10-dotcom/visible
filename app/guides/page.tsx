@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Tiles } from "@/components/Tiles";
 import { guides as items } from "@/lib/content";
 import { abs, breadcrumb, organization, webpage, website } from "@/lib/schema";
-const title = "SEO and GEO Guides", description = "Plain guides to SEO and AI search for companies in Cyprus: SEO vs GEO, how to get cited by ChatGPT, and how to choose an agency.";
+const title = "SEO and GEO Guides", description = "Plain guides to SEO in Cyprus: what it costs, ranking on Google Maps, Greek, English and Russian pages, AI search and choosing an agency.";
 export const metadata: Metadata = { title, description, alternates: { canonical: "/guides" }, openGraph: { title, description, url: "/guides" } };
 const trail: [string, string][] = [["Home", "/"], ["Guides", "/guides"]];
 export default function Page() {

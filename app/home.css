@@ -135,3 +135,5 @@
 .story{background:var(--obsidian);transition:background-color .4s}.story[data-at="3"]{background:#18397c}
 /* Fingers need 44px */
 @media(max-width:900px){.foot li a{display:flex;align-items:center;min-height:44px;padding:6px 0}.work .tlink,.story .peek{min-height:44px}}
+/* Typing an address on a phone: everything but the box steps back */
+.story[data-typing] .box{z-index:6;box-shadow:0 0 0 200vmax #132650}

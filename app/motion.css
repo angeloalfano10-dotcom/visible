@@ -127,3 +127,4 @@
   .fxl .shut:nth-last-child(-n+2){display:none}}
 /* The thinnest bar stands at the very edge of a phone, so its number starts there instead of centring over it */
 @media(max-width:900px){.ab span:first-child>em{left:5px;right:auto;width:max-content}}
+.bento.b14>li:nth-child(n+13){grid-column:span 6}@media(max-width:900px){.bento.b14>li:nth-child(n+13){grid-column:auto}}

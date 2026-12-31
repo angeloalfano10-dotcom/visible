@@ -1,4 +1,4 @@
-import { guides, homeFaqs, sectors, services } from "@/lib/content";
+import { cyprus, guides, homeFaqs, sectors, services } from "@/lib/content";
 import { site } from "@/lib/site";
 export const dynamic = "force-static";
 export function GET() {
@@ -11,6 +11,9 @@ export function GET() {
 - Serves: Cyprus, Europe and MENA
 - Free website audit: ${site.url}/#audit
 ${site.email ? `- Email: ${site.email}\n` : ""}
+## SEO in Cyprus
+${l("/seo-cyprus", "SEO services in Cyprus", cyprus.answer)}
+
 ## Services
 ${services.map((s) => l(`/services/${s.slug}`, s.name, s.line)).join("\n")}
 

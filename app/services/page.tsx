@@ -4,7 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { Tiles } from "@/components/Tiles";
 import { services as items } from "@/lib/content";
 import { abs, breadcrumb, organization, webpage, website } from "@/lib/schema";
-const title = "SEO and GEO Services in Cyprus", description = "Search services from Limassol: technical SEO, content, local SEO, GEO, digital PR, conversion and measurement. Take one, or all seven together.";
+const title = "Technical, Local and AI Search Services", description = "Search services from Limassol: technical SEO, content, local SEO, GEO, digital PR, conversion and measurement. Take one, or all seven together.";
 export const metadata: Metadata = { title, description, alternates: { canonical: "/services" }, openGraph: { title, description, url: "/services" } };
 const trail: [string, string][] = [["Home", "/"], ["Services", "/services"]];
 export default function Page() {

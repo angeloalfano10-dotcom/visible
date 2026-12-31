@@ -21,6 +21,17 @@ const PICS = {
   "seo-vs-geo": () => <div className="vs"><ol><li /><li /><li /></ol><div><b /><b /><b /><b /></div></div>,
   "how-to-get-cited-by-chatgpt": () => <div className="chat"><p>Who should I call?</p><i /><div><b /><strong>Your company</strong><b /><b /></div></div>,
   "how-to-choose-an-seo-agency-in-cyprus": () => <List scan of={["Fixed price", "Monthly report", "Honest answers"]} />,
+  "seo-cost-in-cyprus": () => <List scan of={["Pages that matter", "Competitors", "Your team's time"]} />,
+  "local-seo-cyprus-google-maps": () => <List of={["Limassol", "Nicosia", "Larnaca", "Paphos"]} />,
+  "greek-english-russian-seo": () => <List of={["Ελληνικά", "English", "Русский"]} />,
+  "why-website-not-on-google": () => <List of={["robots.txt", "noindex", "Sitemap"]} />,
+  "seo-audit-checklist": () => <List of={["Indexing", "Speed", "Content", "Trust"]} />,
+  "how-long-does-seo-take": () => <List of={["Weeks", "Months"]} />,
+  "seo-vs-google-ads": () => <List of={["SEO", "Google Ads"]} />,
+  "website-redesign-seo": () => <List of={["Old address", "Redirect", "New page"]} />,
+  "get-more-google-reviews": () => <List of={["Ask", "Reply", "Repeat"]} />,
+  "seo-for-small-business-cyprus": () => <List of={["Profile", "Reviews", "One good page"]} />,
+  "ecommerce-seo-cyprus": () => <List of={["Categories", "Products", "Delivery"]} />,
   privacy: () => <List scan of={["No ad cookies", "No tracking", "Never sold"]} />,
 };
 /** `asks` draws the search box instead, typing what those customers search for. */
