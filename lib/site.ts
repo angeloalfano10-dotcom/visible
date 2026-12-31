@@ -12,6 +12,6 @@ export const site = {
   postcode: "",
   /** LinkedIn, Google Business Profile, company registry. These feed sameAs. */
   profiles: [] as string[],
-  updated: "2026-12-30",
+  updated: "2026-12-31",
 };
 export const PEW = "https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/";

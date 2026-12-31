@@ -114,8 +114,21 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
       row = rows[0].offsetHeight; const end = rows[4]; let y = end.offsetHeight, o: HTMLElement | null = end; while (o && o !== app) { y += o.offsetTop; o = o.offsetParent as HTMLElement | null; }
       over = Math.max(0, y - app.offsetHeight); paint(true);
     };
+    // On a phone the keyboard scrolls the page to show the box being typed in. The story must not move on under it:
+    // the box would turn inert and the keyboard would close. So it holds still, with the box lifted clear of the keys.
+    const card = $(".box");
+    let typing = false, from = 0;
+    const hold = () => { if (typing || !small()) return; typing = true; from = scrollY; card.style.translate = `0 ${Math.min(0, 96 - (card.getBoundingClientRect().top - pin.getBoundingClientRect().top)).toFixed(0)}px`; el.dataset.typing = ""; };
+    const release = (back: boolean) => { if (!typing) return; typing = false; card.style.translate = ""; delete el.dataset.typing; if (back) scrollTo({ top: from, behavior: "instant" }); last = performance.now(); };
+    const left = (e: FocusEvent) => { if (!form.contains(e.relatedTarget as Node | null)) release(true); };
+    // Pressing the button must not close the keyboard first, or the box would move from under the finger.
+    const keep = (e: Event) => { if (typing && (e.target as Element).closest("button")) e.preventDefault(); };
+    // Sending an address moves on to the audit, so the page does not go back.
+    const went = (e: Event) => { const i = (e.target as HTMLFormElement).querySelector<HTMLInputElement>("input[name=audit]"); if (i && /\.[^\s/.]{2,}/.test(i.value)) { release(false); i.blur(); } };
+    form.addEventListener("focusin", hold); form.addEventListener("focusout", left); form.addEventListener("mousedown", keep); form.addEventListener("submit", went, true);
     const tick = (t: number) => {
       raf = requestAnimationFrame(tick);
+      if (typing) return;
       const dt = Math.min(0.05, (t - last) / 1000), goal = where(); last = t;
       const to = p + (goal - p) * (1 - Math.exp(-dt * (phone ? 20 : 12)));
       if (Math.abs(to - p) > 0.00003) { p = to; paint(); }
@@ -123,7 +136,7 @@ export function Sequence({ title, lead, children, form }: { title: ReactNode; le
     setN(0); p = where(); measure(); el.dataset.live = "";
     const ro = new ResizeObserver(measure); ro.observe(pin); document.fonts?.ready.then(measure);
     const io = new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); if (e.isIntersecting) { last = performance.now(); raf = requestAnimationFrame(tick); } else if (head) head.dataset.away = "false"; }); io.observe(el);
-    return () => { clearTimeout(timer); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); if (head) head.dataset.away = "false"; };
+    return () => { form.removeEventListener("focusin", hold); form.removeEventListener("focusout", left); form.removeEventListener("mousedown", keep); form.removeEventListener("submit", went, true); clearTimeout(timer); ro.disconnect(); io.disconnect(); cancelAnimationFrame(raf); if (head) head.dataset.away = "false"; };
   }, []);
   /** Moves on to the next beat, for anyone who presses instead of scrolling. */
   const go = () => {
